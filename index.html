@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base de datos, CMS y llaves foráneas</title>
+<style>
+  :root{
+    --bg:#f8fafc; --ink:#0f172a; --mut:#475569; --line:#94a3b8;
+    --blue:#0369a1; --blueL:#e0f2fe;
+    --green:#15803d; --greenL:#dcfce7;
+    --red:#b91c1c; --redL:#fee2e2;
+    --amber:#b45309; --amberL:#fef3c7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden}
+  .slide{display:none;height:calc(100vh - 56px);padding:28px 6vw 16px;flex-direction:column;gap:16px;overflow-y:auto;animation:fade .4s}
+  .slide>:first-child{margin-top:auto}
+  .slide>:last-child{margin-bottom:auto}
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .tema{color:var(--blue);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.95rem}
+  h1{font-size:3rem;line-height:1.15}
+  h2{font-size:2.1rem;line-height:1.2}
+  h3{font-size:1.2rem}
+  p,li{font-size:1.25rem;line-height:1.5;color:var(--mut)}
+  .lead{font-size:1.3rem;color:var(--ink)}
+  svg{width:100%;height:auto;max-height:46vh;display:block;flex-shrink:0}
+  .t{font:600 18px "Segoe UI",Arial,sans-serif;fill:#0f172a}
+  .ts{font:500 15px "Segoe UI",Arial,sans-serif;fill:#475569}
+  .tw{font:600 18px "Segoe UI",Arial,sans-serif;fill:#fff}
+  .b{fill:#fff;stroke:#0369a1;stroke-width:2.5}
+  .bg{fill:#dcfce7;stroke:#15803d;stroke-width:2.5}
+  .br{fill:#fee2e2;stroke:#b91c1c;stroke-width:2.5}
+  .ln{stroke:#0f172a;stroke-width:2.5;fill:none}
+  .lr{stroke:#b91c1c;stroke-width:2.5;fill:none;stroke-dasharray:7 5}
+
+  /* pasos */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .step{background:#fff;border:1px solid #cbd5e1;border-top:4px solid var(--blue);border-radius:10px;padding:16px}
+  .step b{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;align-items:center;justify-content:center;margin-bottom:8px}
+  .step p{font-size:1.05rem;color:var(--ink)}
+  code{font-family:Consolas,monospace;background:#e2e8f0;padding:1px 7px;border-radius:5px;color:#0f172a;font-size:.95em}
+  pre{font-family:Consolas,monospace;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 22px;font-size:1.05rem;line-height:1.5;overflow:auto;flex-shrink:0}
+  .cmd{font-size:1.05rem}
+
+  /* tablas */
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:1.05rem;flex-shrink:0}
+  th,td{padding:10px 16px;text-align:left;border:1px solid #cbd5e1;line-height:1.4;color:var(--ink)}
+  th{background:var(--ink);color:#fff}
+  .amen td:first-child{background:var(--redL);font-weight:600;width:20%}
+  .amen td:last-child{background:var(--greenL)}
+  .plain td:first-child{background:#f1f5f9;font-weight:600;width:22%}
+
+  /* cajas de explicación */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .box{background:#fff;border:1px solid #cbd5e1;border-left:5px solid var(--blue);border-radius:10px;padding:14px 18px}
+  .box h3{margin-bottom:6px;color:var(--ink)}
+  .box p,.box li{font-size:1.05rem;color:var(--ink);line-height:1.45}
+  .box ul{margin-left:20px}
+  .box.g{border-left-color:var(--green)} .box.r{border-left-color:var(--red)} .box.a{border-left-color:var(--amber)}
+
+  /* definiciones */
+  .def{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:12px 20px;flex-shrink:0}
+  .def .badge{min-width:76px;text-align:center;font-weight:700;border-radius:6px;padding:6px 10px;color:#fff;background:var(--blue)}
+  .def .badge.pk{background:var(--amber)} .def .badge.fk{background:var(--green)}
+  .def p{color:var(--ink);font-size:1.1rem}
+  .leyenda{display:flex;gap:30px;font-size:1.05rem;color:var(--ink)}
+  .leyenda span b{padding:2px 8px;border-radius:5px;color:#fff;margin-right:8px}
+
+  /* JUEGO 1: SOPA DE LETRAS */
+  .game-wrap{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .sopa-grid{display:grid;grid-template-columns:repeat(10, 40px);gap:4px;background:#fff;padding:14px;border-radius:12px;border:2px solid #cbd5e1;user-select:none}
+  .sopa-cell{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;background:#f1f5f9;border-radius:6px;cursor:pointer;transition:.15s;color:var(--ink)}
+  .sopa-cell:hover{background:var(--blueL)}
+  .sopa-cell.sel{background:var(--amberL);color:var(--amber);border:2px solid var(--amber)}
+  .sopa-cell.found{background:var(--green);color:#fff;border:0}
+  .game-panel{background:#fff;border:1px solid #cbd5e1;border-left:5px solid var(--blue);border-radius:10px;padding:18px 22px;max-width:440px}
+  .game-panel h3{margin-bottom:10px;color:var(--ink)}
+  .sopa-words{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .sopa-words li{font-size:1.05rem;font-weight:600;color:var(--ink);padding:4px 10px;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0}
+  .sopa-words li.done{text-decoration:line-through;background:var(--greenL);color:var(--green);border-color:var(--green)}
+  .g-btn{background:var(--blue);color:#fff;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.95rem;margin-right:8px}
+  .g-btn.g{background:var(--green)}
+
+  /* JUEGO 2: CRUCIGRAMA */
+  .cw-grid{display:grid;grid-template-columns:repeat(11, 38px);gap:3px;background:#0f172a;padding:10px;border-radius:12px}
+  .cw-blank{width:38px;height:38px;background:transparent}
+  .cw-cell{position:relative;width:38px;height:38px;background:#fff;border-radius:4px}
+  .cw-cell span{position:absolute;top:1px;left:3px;font-size:.68rem;font-weight:700;color:var(--blue);pointer-events:none}
+  .cw-cell input{width:100%;height:100%;border:0;background:transparent;text-align:center;font-size:1.15rem;font-weight:700;text-transform:uppercase;color:var(--ink);outline:none}
+  .cw-cell input:focus{background:var(--blueL)}
+  .cw-cell.ok input{background:var(--greenL);color:var(--green)}
+  .cw-cell.err input{background:var(--redL);color:var(--red)}
+  .cw-clues{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .cw-clues li{font-size:.98rem;color:var(--ink);line-height:1.35}
+
+  /* JUEGO 3: EMPAREJAR CONCEPTOS */
+  .match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:860px;width:100%;margin:0 auto}
+  .match-col{display:flex;flex-direction:column;gap:10px}
+  .m-card{background:#fff;border:2px solid #cbd5e1;border-radius:10px;padding:12px 16px;font-size:1.05rem;font-weight:600;color:var(--ink);cursor:pointer;transition:.15s;text-align:left}
+  .m-card:hover{border-color:var(--blue);background:var(--blueL)}
+  .m-card.active{border-color:var(--amber);background:var(--amberL);color:var(--amber)}
+  .m-card.matched{border-color:var(--green);background:var(--greenL);color:var(--green);cursor:default}
+  .m-card.wrong{border-color:var(--red);background:var(--redL);color:var(--red)}
+
+  nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--ink);display:flex;align-items:center;justify-content:center;gap:22px}
+  nav button{background:#fff;color:var(--ink);border:0;border-radius:6px;padding:8px 22px;font-size:1rem;font-weight:600;cursor:pointer}
+  nav span{color:#fff;min-width:70px;text-align:center}
+  .bar{position:fixed;top:0;left:0;height:5px;background:var(--blue);transition:width .3s}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0f172a"/>
+    </marker>
+    <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+</svg>
+
+<!-- 1. PORTADA -->
+<section class="slide active">
+  <h1>Bases de datos y seguridad web</h1>
+  <p class="lead">1. Resguardo y restauración de base de datos<br>
+     2. Seguridad en un CMS<br>
+     3. Tablas y llaves foráneas</p>
+  <p>Nombre: Lesly Indio, Paul Arcentales, Sebastian Sarmiento, Samantha Quinche &nbsp;&nbsp; Fecha: 11/12/2026</p>
+</section>
+
+<!-- 2. RESGUARDO: EXPLICACION -->
+<section class="slide">
+  <span class="tema">Tema 1</span>
+  <h2>Resguardo de base de datos (backup)</h2>
+  <div class="cols">
+    <div class="box"><h3>Qué es</h3>
+      <p>Una copia de la estructura (tablas, relaciones) y de los datos (registros) de una base de datos, guardada normalmente en un archivo <code>.sql</code> con las instrucciones para reconstruirla.</p></div>
+    <div class="box"><h3>Qué contiene un archivo .sql</h3>
+      <p>Sentencias <code>CREATE TABLE</code> para recrear la estructura y sentencias <code>INSERT</code> para volver a cargar los datos.</p></div>
+    <div class="box r"><h3>Por qué es necesario</h3>
+      <ul><li>Fallos del servidor o del disco</li><li>Errores humanos (borrar o modificar datos por accidente)</li><li>Ataques y malware</li><li>Actualizaciones que salen mal</li><li>Migrar el sitio a otro servidor</li></ul></div>
+    <div class="box g"><h3>Cuándo hacerlo</h3>
+      <ul><li>Antes de actualizar el CMS, un plugin o la base de datos</li><li>Antes de cambios grandes en la estructura</li><li>De forma periódica: diaria o semanal, según cuánto cambian los datos</li></ul></div>
+  </div>
+</section>
+
+<!-- 3. RESGUARDO: CONCEPTO (DIAGRAMA) -->
+<section class="slide">
+  <span class="tema">Tema 1</span>
+  <h2>Resguardo de base de datos (backup)</h2>
+  <p class="lead">Es una copia de los datos y de la estructura, guardada en un archivo <code>.sql</code>.</p>
+  <svg viewBox="0 0 920 220" role="img" aria-label="Flujo del resguardo">
+    <path class="b" d="M40 60 v90 a60 20 0 0 0 120 0 v-90"/>
+    <ellipse class="b" cx="100" cy="60" rx="60" ry="20"/>
+    <text class="t" x="100" y="115" text-anchor="middle">BD</text>
+    <text class="ts" x="100" y="200" text-anchor="middle">Base de datos</text>
+    <line class="ln" x1="180" y1="105" x2="335" y2="105" marker-end="url(#arr)"/>
+    <text class="t" x="257" y="92" text-anchor="middle">Exportar</text>
+    <path class="b" d="M340 50 h90 l30 30 v100 h-120 z"/>
+    <path class="b" d="M430 50 v30 h30"/>
+    <text class="t" x="400" y="135" text-anchor="middle">.sql</text>
+    <text class="ts" x="400" y="205" text-anchor="middle">respaldo.sql</text>
+    <line class="ln" x1="480" y1="105" x2="655" y2="105" marker-end="url(#arr)"/>
+    <text class="t" x="567" y="92" text-anchor="middle">Copiar</text>
+    <rect class="bg" x="660" y="60" width="230" height="90" rx="10"/>
+    <text class="t" x="775" y="100" text-anchor="middle">Disco externo</text>
+    <text class="t" x="775" y="126" text-anchor="middle">o nube</text>
+    <text class="ts" x="775" y="200" text-anchor="middle">Lugar seguro</text>
+  </svg>
+  <p>Sirve para recuperar la información ante fallos, errores humanos o ataques.</p>
+</section>
+
+<!-- 4. TIPOS DE RESGUARDO -->
+<section class="slide">
+  <span class="tema">Tema 1</span>
+  <h2>Tipos de resguardo</h2>
+  <table class="plain">
+    <tr><th>Tipo</th><th>Qué copia</th><th>Ventaja</th><th>Desventaja</th></tr>
+    <tr><td>Completo</td><td>Toda la base de datos</td><td>Restauración simple y rápida</td><td>Ocupa más espacio y tarda más</td></tr>
+    <tr><td>Diferencial</td><td>Los cambios desde el último completo</td><td>Restaurar solo requiere 2 copias</td><td>Crece cada día hasta el siguiente completo</td></tr>
+    <tr><td>Incremental</td><td>Los cambios desde la última copia, de cualquier tipo</td><td>Es el más liviano</td><td>Restaurar requiere toda la cadena de copias</td></tr>
+  </table>
+  <p class="cmd">Nota: en MySQL el incremental se logra con el registro binario (binary log). "Diferencial" es un término general de respaldos, no una función nativa de MySQL.</p>
+  <div class="cols">
+    <div class="box"><h3>Lógico y físico</h3>
+      <p><b>Lógico:</b> archivo .sql con instrucciones (phpMyAdmin, mysqldump). Es portable, legible y sirve para volúmenes de datos pequeños o medianos.<br>
+         <b>Físico:</b> copia directa de los archivos del directorio de datos del servidor. Es más rápido y compacto, y es adecuado para bases de datos grandes.</p></div>
+    <div class="box g"><h3>Regla 3-2-1</h3>
+      <p>Mantén <b>3</b> copias de los datos, en <b>2</b> tipos de medio distintos (por ejemplo disco y nube), con <b>1</b> copia fuera del lugar donde está el servidor.</p></div>
+  </div>
+</section>
+
+<!-- 5. EXPORTAR -->
+<section class="slide">
+  <span class="tema">Tema 1</span>
+  <h2>Exportar: crear el respaldo</h2>
+  <svg viewBox="0 0 920 130" role="img" aria-label="phpMyAdmin pestaña Exportar">
+    <rect x="10" y="10" width="900" height="112" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="20" y="20" width="140" height="34" rx="6" fill="#f1f5f9"/><text class="ts" x="90" y="43" text-anchor="middle">Estructura</text>
+    <rect x="165" y="20" width="100" height="34" rx="6" fill="#f1f5f9"/><text class="ts" x="215" y="43" text-anchor="middle">SQL</text>
+    <rect x="270" y="20" width="120" height="34" rx="6" fill="#f1f5f9"/><text class="ts" x="330" y="43" text-anchor="middle">Buscar</text>
+    <rect x="395" y="20" width="130" height="34" rx="6" fill="#0369a1"/><text class="tw" x="460" y="43" text-anchor="middle">Exportar</text>
+    <rect x="530" y="20" width="130" height="34" rx="6" fill="#f1f5f9"/><text class="ts" x="595" y="43" text-anchor="middle">Importar</text>
+    <line x1="10" y1="60" x2="910" y2="60" stroke="#cbd5e1" stroke-width="2"/>
+    <text class="t" x="30" y="97">Método: Rápido &nbsp;&nbsp;|&nbsp;&nbsp; Formato: SQL</text>
+    <rect x="760" y="76" width="130" height="36" rx="6" fill="#15803d"/>
+    <text class="tw" x="825" y="100" text-anchor="middle">Exportar</text>
+  </svg>
+  <div class="steps">
+    <div class="step"><b>1</b><p>Iniciar <code>Apache</code> y <code>MySQL</code> en XAMPP.</p></div>
+    <div class="step"><b>2</b><p>Abrir <code>localhost/phpmyadmin</code> y elegir la base de datos.</p></div>
+    <div class="step"><b>3</b><p>Pestaña <code>Exportar</code>, método Rápido, formato SQL.</p></div>
+    <div class="step"><b>4</b><p>Clic en <code>Exportar</code>: se descarga el archivo <code>.sql</code>.</p></div>
+  </div>
+  <p class="cmd">Por comandos: <code>mysqldump --single-transaction -u root -p nombre_bd &gt; respaldo.sql</code> (la opción <code>--single-transaction</code> genera una copia consistente de tablas InnoDB sin bloquear a otros clientes).</p>
+</section>
+
+<!-- 6. IMPORTAR -->
+<section class="slide">
+  <span class="tema">Tema 1</span>
+  <h2>Importar: restaurar la base de datos</h2>
+  <svg viewBox="0 0 920 130" role="img" aria-label="phpMyAdmin pestaña Importar">
+    <rect x="10" y="10" width="900" height="112" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="20" y="20" width="140" height="34" rx="6" fill="#f1f5f9"/><text class="ts" x="90" y="43" text-anchor="middle">Estructura</text>
+    <rect x="165" y="20" width="100" height="34" rx="6" fill="#f1f5f9"/><text class="ts" x="215" y="43" text-anchor="middle">SQL</text>
+    <rect x="270" y="20" width="120" height="34" rx="6" fill="#f1f5f9"/><text class="ts" x="330" y="43" text-anchor="middle">Buscar</text>
+    <rect x="395" y="20" width="130" height="34" rx="6" fill="#f1f5f9"/><text class="ts" x="460" y="43" text-anchor="middle">Exportar</text>
+    <rect x="530" y="20" width="130" height="34" rx="6" fill="#0369a1"/><text class="tw" x="595" y="43" text-anchor="middle">Importar</text>
+    <line x1="10" y1="60" x2="910" y2="60" stroke="#cbd5e1" stroke-width="2"/>
+    <text class="t" x="30" y="97">Archivo a importar: respaldo.sql</text>
+    <rect x="760" y="76" width="130" height="36" rx="6" fill="#15803d"/>
+    <text class="tw" x="825" y="100" text-anchor="middle">Importar</text>
+  </svg>
+  <div class="steps">
+    <div class="step"><b>1</b><p>Crear una base de datos vacía o seleccionar la existente.</p></div>
+    <div class="step"><b>2</b><p>Abrir la pestaña <code>Importar</code>.</p></div>
+    <div class="step"><b>3</b><p>Elegir el archivo <code>respaldo.sql</code>.</p></div>
+    <div class="step"><b>4</b><p>Clic en <code>Importar</code> y verificar tablas y datos.</p></div>
+  </div>
+  <p class="cmd">Por comandos: <code>mysql -u root -p nombre_bd &lt; respaldo.sql</code></p>
+</section>
+
+<!-- 7. BUENAS PRACTICAS Y ERRORES -->
+<section class="slide">
+  <span class="tema">Tema 1</span>
+  <h2>Buenas prácticas y errores comunes</h2>
+  <div class="cols">
+    <div class="box g"><h3>Buenas prácticas</h3>
+      <ul>
+        <li>Nombrar el archivo con fecha: <code>mi_bd_2026-12-11.sql</code></li>
+        <li>Guardar la copia en un lugar distinto al servidor</li>
+        <li>Probar la restauración en una base de prueba: un backup que nunca se probó puede no servir</li>
+        <li>Automatizar el proceso (tarea programada o plugin)</li>
+        <li>Proteger el archivo .sql: contiene datos sensibles</li>
+        <li>En WordPress, respaldar también la carpeta <code>wp-content</code> (imágenes, plugins, temas)</li>
+      </ul></div>
+    <div class="box r"><h3>Errores frecuentes al importar</h3>
+      <ul>
+        <li><b>El archivo es demasiado grande:</b> aumentar <code>upload_max_filesize</code> y <code>post_max_size</code> en <code>php.ini</code> y reiniciar Apache, o importar por comandos</li>
+        <li><b>La base de datos ya tiene tablas:</b> puede dar el error "table already exists" si el respaldo no incluye <code>DROP TABLE</code>; usar una base vacía o eliminar las tablas antes</li>
+        <li><b>Caracteres extraños (tildes, ñ):</b> exportar e importar con codificación <code>utf8mb4</code></li>
+        <li><b>Versiones distintas de MySQL:</b> pueden aparecer errores de compatibilidad</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- JUEGO 1: SOPA DE LETRAS (TEMA 1) -->
+<section class="slide">
+  <span class="tema">Juego 1 - Tema 1</span>
+  <h2>Sopa de letras: Resguardo y restauración</h2>
+  <p class="lead">Haz clic en las letras en orden para marcar las 5 palabras clave del Tema 1.</p>
+  <div class="game-wrap" id="sopa-t1"></div>
+</section>
+
+<!-- 8. CMS: EXPLICACION -->
+<section class="slide">
+  <span class="tema">Tema 2</span>
+  <h2>Qué es un CMS y por qué es un objetivo</h2>
+  <div class="cols">
+    <div class="box"><h3>Qué es un CMS</h3>
+      <p>Un sistema de gestión de contenidos (Content Management System) permite crear y administrar un sitio web sin programarlo desde cero. Ejemplos: WordPress, Joomla y Drupal. Guarda el contenido y la configuración en una base de datos.</p></div>
+    <div class="box r"><h3>Por qué lo atacan</h3>
+      <ul><li>Es muy popular: un fallo conocido sirve para atacar miles de sitios</li><li>Su código es público, por lo que las vulnerabilidades se publican</li><li>Los plugins y temas los crean terceros con distinto nivel de calidad</li><li>Muchos sitios no se actualizan</li></ul></div>
+    <div class="box a"><h3>Qué buscan los atacantes</h3>
+      <ul><li>Robar usuarios, contraseñas y datos de clientes</li><li>Publicar spam o redirigir a páginas fraudulentas</li><li>Usar el servidor para enviar correo masivo o alojar malware</li><li>Dejar el sitio fuera de servicio</li></ul></div>
+    <div class="box g"><h3>Por qué importa la base de datos</h3>
+      <p>La base de datos guarda usuarios, contraseñas almacenadas como hash (bcrypt desde WordPress 6.8), entradas y configuración. Si se compromete, se compromete todo el sitio. Por eso este tema se relaciona con el resguardo del Tema 1.</p></div>
+  </div>
+</section>
+
+<!-- 9. CMS: AMENAZAS (DIAGRAMA) -->
+<section class="slide">
+  <span class="tema">Tema 2</span>
+  <h2>Seguridad en un CMS (ejemplo: WordPress)</h2>
+  <p class="lead">Un CMS es muy usado, por eso es un objetivo frecuente. Estos son sus puntos de ataque:</p>
+  <svg viewBox="0 0 920 320" role="img" aria-label="Puntos de ataque a un CMS">
+    <circle cx="105" cy="85" r="12" fill="#fff" stroke="#b91c1c" stroke-width="2.5"/>
+    <path d="M105 97 v24 M89 106 h32 M105 121 l-13 18 M105 121 l13 18" stroke="#b91c1c" stroke-width="2.5" fill="none"/>
+    <text class="t" x="105" y="165" text-anchor="middle">Atacante</text>
+    <line class="ln" x1="170" y1="100" x2="235" y2="100" marker-end="url(#arr)"/>
+    <rect class="bg" x="240" y="60" width="190" height="80" rx="10"/>
+    <text class="t" x="335" y="95" text-anchor="middle">Protección</text>
+    <text class="ts" x="335" y="120" text-anchor="middle">Firewall + HTTPS</text>
+    <line class="ln" x1="430" y1="100" x2="485" y2="100" marker-end="url(#arr)"/>
+    <rect class="b" x="490" y="60" width="190" height="80" rx="10"/>
+    <text class="t" x="585" y="95" text-anchor="middle">CMS</text>
+    <text class="ts" x="585" y="120" text-anchor="middle">WordPress</text>
+    <line class="ln" x1="680" y1="100" x2="755" y2="100" marker-end="url(#arr)"/>
+    <path class="b" d="M760 85 v50 a60 15 0 0 0 120 0 v-50"/>
+    <ellipse class="b" cx="820" cy="85" rx="60" ry="15"/>
+    <text class="t" x="820" y="120" text-anchor="middle">BD</text>
+    <text class="t" x="820" y="170" text-anchor="middle">Base de datos</text>
+    <line class="lr" x1="390" y1="225" x2="555" y2="145" marker-end="url(#arrR)"/>
+    <line class="lr" x1="590" y1="225" x2="585" y2="145" marker-end="url(#arrR)"/>
+    <line class="lr" x1="790" y1="225" x2="615" y2="145" marker-end="url(#arrR)"/>
+    <rect class="br" x="300" y="228" width="180" height="70" rx="10"/>
+    <text class="t" x="390" y="255" text-anchor="middle">Login</text>
+    <text class="ts" x="390" y="279" text-anchor="middle">Fuerza bruta</text>
+    <rect class="br" x="500" y="228" width="180" height="70" rx="10"/>
+    <text class="t" x="590" y="255" text-anchor="middle">Plugins y temas</text>
+    <text class="ts" x="590" y="279" text-anchor="middle">Desactualizados</text>
+    <rect class="br" x="700" y="228" width="180" height="70" rx="10"/>
+    <text class="t" x="790" y="255" text-anchor="middle">Formularios</text>
+    <text class="ts" x="790" y="279" text-anchor="middle">Inyección SQL, XSS</text>
+  </svg>
+</section>
+
+<!-- 10. CMS: AMENAZAS Y MEDIDAS -->
+<section class="slide">
+  <span class="tema">Tema 2</span>
+  <h2>Amenazas y cómo protegerse</h2>
+  <table class="amen">
+    <tr><th>Amenaza</th><th>Qué es</th><th>Medida</th></tr>
+    <tr><td>Fuerza bruta</td><td>Un programa prueba miles de contraseñas en el login hasta acertar.</td><td>Contraseña fuerte y única, verificación en dos pasos (2FA), límite de intentos fallidos y no usar el usuario "admin".</td></tr>
+    <tr><td>Plugins y temas desactualizados</td><td>Versiones antiguas con fallos ya conocidos y publicados.</td><td>Actualizar núcleo, plugins y temas; eliminar los que no se usan; instalar solo desde fuentes oficiales.</td></tr>
+    <tr><td>Inyección SQL</td><td>El atacante escribe código SQL en un formulario o URL para leer o modificar la base de datos.</td><td>Usar consultas parametrizadas (en WordPress, <code>$wpdb-&gt;prepare()</code>), validar los datos de entrada y dar al usuario de la BD solo los permisos necesarios. Mantener el CMS al día y usar un firewall de aplicación web (WAF), como Wordfence o Solid Security, como capa adicional.</td></tr>
+    <tr><td>XSS (Cross-Site Scripting)</td><td>Se inserta código JavaScript malicioso que se ejecuta en el navegador de los visitantes.</td><td>Escapar los datos al mostrarlos (<code>esc_html()</code>, <code>esc_attr()</code> en WordPress), filtrar la entrada, usar plugins confiables y limitar quién puede publicar contenido.</td></tr>
+    <tr><td>Datos expuestos en la red</td><td>La información viaja sin cifrar y puede ser interceptada.</td><td>Certificado SSL (HTTPS) en todo el sitio.</td></tr>
+    <tr><td>Pérdida o secuestro de datos</td><td>El sitio se daña, se borra o queda bloqueado.</td><td>Copias de seguridad automáticas guardadas fuera del servidor (Tema 1).</td></tr>
+  </table>
+</section>
+
+<!-- 11. CONFIGURACION WORDPRESS -->
+<section class="slide">
+  <span class="tema">Tema 2</span>
+  <h2>Configuración segura en WordPress</h2>
+  <div class="cols">
+    <div class="box"><h3>Usuarios</h3>
+      <ul>
+        <li>Crear un administrador con otro nombre que "admin" y eliminar el original</li>
+        <li>Dar a cada persona el rol mínimo necesario: Administrador, Editor, Autor, Colaborador o Suscriptor</li>
+        <li>Revisar y borrar usuarios que ya no se usan</li>
+      </ul></div>
+    <div class="box"><h3>Archivos y permisos</h3>
+      <ul>
+        <li>Carpetas en <code>755</code> y archivos en <code>644</code></li>
+        <li><code>wp-config.php</code> con permisos más estrictos (<code>440</code> o <code>400</code>, según la configuración del hosting)</li>
+        <li>Borrar instalaciones, temas y plugins que no se usen</li>
+      </ul></div>
+    <div class="box"><h3>Base de datos</h3>
+      <ul>
+        <li>Usar un usuario de base de datos propio, no <code>root</code>, con contraseña fuerte y solo los permisos necesarios</li>
+        <li>Hacer copias automáticas</li>
+        <li>Medida complementaria menor: cambiar el prefijo <code>wp_</code> de las tablas (no sustituye las demás medidas)</li>
+      </ul></div>
+    <div class="box"><h3>Acceso al panel</h3>
+      <ul>
+        <li>Activar 2FA y limitar los intentos de login</li>
+        <li>Usar HTTPS en todo el sitio</li>
+        <li>Desactivar <code>xmlrpc.php</code> si no se usa</li>
+      </ul></div>
+  </div>
+  <p class="cmd">En <code>wp-config.php</code> se bloquea la edición de archivos desde el panel con:</p>
+  <pre>define('DISALLOW_FILE_EDIT', true);</pre>
+</section>
+
+<!-- 12. QUE HACER ANTE UN ATAQUE -->
+<section class="slide">
+  <span class="tema">Tema 2</span>
+  <h2>Qué hacer si el sitio es atacado</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><p>Aislar: poner el sitio en mantenimiento o desconectarlo para evitar más daño.</p></div>
+    <div class="step"><b>2</b><p>Cambiar claves: contraseñas del panel, de la base de datos, del hosting y las llaves de <code>wp-config.php</code>.</p></div>
+    <div class="step"><b>3</b><p>Analizar: ejecutar un escaneo con el plugin de seguridad y revisar usuarios, archivos modificados y fechas.</p></div>
+    <div class="step"><b>4</b><p>Limpiar o restaurar: eliminar el código malicioso o restaurar una copia anterior al ataque (Tema 1).</p></div>
+  </div>
+  <div class="cols">
+    <div class="box g"><h3>Después de recuperarlo</h3>
+      <ul><li>Actualizar todo el software</li><li>Cerrar la vulnerabilidad por donde entraron</li><li>Activar 2FA y el firewall</li></ul></div>
+    <div class="box a"><h3>Por qué importa el backup</h3>
+      <p>Con una copia reciente y probada, la recuperación toma minutos. Sin ella, puede significar perder el sitio completo.</p></div>
+  </div>
+</section>
+
+<!-- JUEGO 2: CRUCIGRAMA (TEMA 2) -->
+<section class="slide">
+  <span class="tema">Juego 2 - Tema 2</span>
+  <h2>Crucigrama: Seguridad en un CMS</h2>
+  <p class="lead">Completa las casillas según las pistas de seguridad web.</p>
+  <div class="game-wrap">
+    <div class="cw-grid" id="cw-grid"></div>
+    <div class="game-panel">
+      <h3>Pistas:</h3>
+      <ul class="cw-clues">
+        <li><b>1. Vertical:</b> CMS más popular atacado frecuentemente (9 letras).</li>
+        <li><b>2. Horizontal:</b> Protocolo que cifra el tráfico web con certificado SSL (5 letras).</li>
+        <li><b>3. Horizontal:</b> Complementos de terceros que deben mantenerse actualizados (7 letras).</li>
+        <li><b>4. Horizontal:</b> Método criptográfico con el que se guardan las contraseñas en BD (4 letras).</li>
+        <li><b>5. Horizontal:</b> Cortafuegos que protege aplicaciones web, ej. Wordfence (8 letras).</li>
+      </ul>
+      <button class="g-btn g" id="cw-check">Verificar</button>
+      <button class="g-btn" id="cw-reset">Limpiar</button>
+    </div>
+  </div>
+</section>
+
+<!-- 13. TABLAS Y FK: CONCEPTO -->
+<section class="slide">
+  <span class="tema">Tema 3</span>
+  <h2>Tablas y llaves foráneas</h2>
+  <div class="def"><span class="badge">Tabla</span><p>Estructura que guarda datos de un mismo tipo (clientes, pedidos). Se organiza en <b>columnas</b> (campos, por ejemplo nombre) y <b>filas</b> (registros, una por cada dato guardado).</p></div>
+  <div class="def"><span class="badge pk">PK</span><p>Llave primaria: columna cuyo valor identifica cada fila de forma única. No puede repetirse ni ser nula. Por lo general es un número autoincremental.</p></div>
+  <div class="def"><span class="badge fk">FK</span><p>Llave foránea: columna que contiene el valor de una columna indexada (normalmente la PK) de otra tabla. Crea el vínculo entre ambas y se define con <code>FOREIGN KEY</code>.</p></div>
+  <div class="cols">
+    <div class="box g"><h3>Integridad referencial</h3>
+      <p>La base de datos impide guardar un dato que apunte a algo que no existe, y controla qué pasa con los datos relacionados si se borra o cambia el registro original.</p></div>
+    <div class="box"><h3>Por qué usar llaves foráneas</h3>
+      <ul><li>Evitan datos huérfanos (pedidos sin cliente)</li><li>Evitan repetir información: se guarda una vez y se referencia</li><li>Permiten consultas que unen tablas (<code>JOIN</code>)</li></ul></div>
+  </div>
+</section>
+
+<!-- 14. TIPOS DE RELACION -->
+<section class="slide">
+  <span class="tema">Tema 3</span>
+  <h2>Tipos de relación entre tablas</h2>
+  <table class="plain">
+    <tr><th>Relación</th><th>Significado</th><th>Ejemplo</th><th>Cómo se implementa</th></tr>
+    <tr><td>Uno a uno (1:1)</td><td>Un registro se relaciona con un solo registro de la otra tabla</td><td>Un usuario tiene un perfil</td><td>FK con restricción <code>UNIQUE</code> en una de las tablas</td></tr>
+    <tr><td>Uno a muchos (1:N)</td><td>Un registro se relaciona con varios de la otra tabla</td><td>Un cliente tiene muchos pedidos</td><td>FK en la tabla del lado "muchos" (pedidos)</td></tr>
+    <tr><td>Muchos a muchos (N:M)</td><td>Varios registros se relacionan con varios de la otra tabla</td><td>Estudiantes y materias</td><td>Tabla intermedia con dos FK (por ejemplo <code>matriculas</code>)</td></tr>
+  </table>
+  <div class="box a"><h3>Regla práctica</h3>
+    <p>La llave foránea siempre va en la tabla del lado "muchos". El ejemplo de la siguiente diapositiva es una relación 1:N.</p></div>
+</section>
+
+<!-- 15. DIAGRAMA ER -->
+<section class="slide">
+  <span class="tema">Tema 3</span>
+  <h2>Ejemplo: clientes y pedidos</h2>
+  <svg viewBox="0 0 920 250" role="img" aria-label="Diagrama entidad relación">
+    <rect x="100" y="30" width="240" height="44" fill="#0369a1"/>
+    <text class="tw" x="220" y="58" text-anchor="middle">clientes</text>
+    <rect x="100" y="74" width="240" height="40" fill="#fef3c7" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="100" y="114" width="240" height="40" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+    <text class="t" x="115" y="100" style="fill:#b45309">PK</text>
+    <text class="t" x="165" y="100">id</text>
+    <text class="ts" x="325" y="100" text-anchor="end">INT</text>
+    <text class="t" x="165" y="140">nombre</text>
+    <text class="ts" x="325" y="140" text-anchor="end">VARCHAR(80)</text>
+    <rect x="580" y="30" width="260" height="44" fill="#0369a1"/>
+    <text class="tw" x="710" y="58" text-anchor="middle">pedidos</text>
+    <rect x="580" y="74" width="260" height="40" fill="#fef3c7" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="580" y="114" width="260" height="40" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="580" y="154" width="260" height="40" fill="#dcfce7" stroke="#cbd5e1" stroke-width="2"/>
+    <text class="t" x="595" y="100" style="fill:#b45309">PK</text>
+    <text class="t" x="645" y="100">id</text>
+    <text class="ts" x="825" y="100" text-anchor="end">INT</text>
+    <text class="t" x="645" y="140">producto</text>
+    <text class="ts" x="825" y="140" text-anchor="end">VARCHAR(80)</text>
+    <text class="t" x="595" y="180" style="fill:#15803d">FK</text>
+    <text class="t" x="645" y="180">cliente_id</text>
+    <text class="ts" x="825" y="180" text-anchor="end">INT</text>
+    <circle cx="340" cy="94" r="4" fill="#0f172a"/>
+    <path class="ln" d="M340 94 H460 V174 H580"/>
+    <path class="ln" d="M580 174 L555 160 M580 174 L555 174 M580 174 L555 188"/>
+    <text class="t" x="352" y="84">1</text>
+    <text class="t" x="520" y="164">N</text>
+    <text class="ts" x="460" y="225" text-anchor="middle">Un cliente tiene muchos pedidos</text>
+  </svg>
+  <div class="leyenda">
+    <span><b style="background:#b45309">PK</b>Llave primaria</span>
+    <span><b style="background:#15803d">FK</b>Llave foránea</span>
+  </div>
+  <p>Regla: no se puede crear un pedido con un <code>cliente_id</code> que no exista en <code>clientes</code>.</p>
+</section>
+
+<!-- 16. SQL -->
+<section class="slide">
+  <span class="tema">Tema 3</span>
+  <h2>Cómo se crea en SQL</h2>
+<pre>CREATE TABLE clientes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(80) NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE pedidos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  producto VARCHAR(80) NOT NULL,
+  cliente_id INT,
+  FOREIGN KEY (cliente_id) REFERENCES clientes(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;</pre>
+  <div class="cols">
+    <div class="box"><h3>Qué hace cada parte</h3>
+      <ul>
+        <li><code>AUTO_INCREMENT PRIMARY KEY</code>: el id se genera solo y es único</li>
+        <li><code>NOT NULL</code>: el campo es obligatorio</li>
+        <li><code>FOREIGN KEY (cliente_id)</code>: la columna que guarda el vínculo</li>
+        <li><code>REFERENCES clientes(id)</code>: apunta a la PK de la tabla clientes</li>
+      </ul></div>
+    <div class="box a"><h3>Puntos importantes</h3>
+      <ul>
+        <li>Se crea primero la tabla referenciada (<code>clientes</code>) y después la que tiene la FK (<code>pedidos</code>)</li>
+        <li>Ambas columnas deben tener tipos de datos similares (en enteros, mismo tamaño y signo)</li>
+        <li>El motor <b>InnoDB</b> es el que aplica las llaves foráneas; MyISAM las analiza pero las ignora</li>
+        <li>MySQL exige un índice en la columna FK y lo crea si no existe</li>
+        <li>En phpMyAdmin también se puede crear desde Estructura, Vista de relaciones</li>
+      </ul></div>
+  </div>
+</section>
+
+<!-- 17. INTEGRIDAD EN ACCION -->
+<section class="slide">
+  <span class="tema">Tema 3</span>
+  <h2>Integridad referencial en acción</h2>
+<pre>INSERT INTO clientes (nombre) VALUES ('Ana');             -- id = 1
+INSERT INTO pedidos (producto, cliente_id) VALUES ('Laptop', 1);   -- correcto
+INSERT INTO pedidos (producto, cliente_id) VALUES ('Mouse', 99);   -- ERROR</pre>
+  <div class="cols">
+    <div class="box g"><h3>Segunda inserción</h3><p>Funciona porque el cliente con id 1 existe.</p></div>
+    <div class="box r"><h3>Tercera inserción</h3><p>Falla con error de llave foránea, porque no existe un cliente con id 99. Así se evitan datos huérfanos.</p></div>
+  </div>
+  <table class="plain">
+    <tr><th>Regla</th><th>Qué pasa al borrar o cambiar el cliente</th></tr>
+    <tr><td>CASCADE</td><td>Se borran o actualizan también sus pedidos</td></tr>
+    <tr><td>SET NULL</td><td>Los pedidos quedan con <code>cliente_id</code> vacío (la columna debe permitir NULL)</td></tr>
+    <tr><td>RESTRICT</td><td>No permite la operación mientras existan pedidos relacionados</td></tr>
+    <tr><td>NO ACTION</td><td>Es la opción por defecto; en MySQL se comporta igual que RESTRICT (<code>SET DEFAULT</code> existe en la sintaxis, pero InnoDB lo rechaza)</td></tr>
+  </table>
+</section>
+
+<!-- JUEGO 3: EMPAREJAR CONCEPTOS (TEMA 3) -->
+<section class="slide">
+  <span class="tema">Juego 3 - Tema 3</span>
+  <h2>Conecta los conceptos: Tablas y llaves foráneas</h2>
+  <p class="lead">Haz clic en un término de la izquierda y luego en su definición correcta de la derecha.</p>
+  <div class="match-wrap">
+    <div class="match-col" id="m-left">
+      <button class="m-card" data-id="1">Llave Primaria (PK)</button>
+      <button class="m-card" data-id="2">Llave Foránea (FK)</button>
+      <button class="m-card" data-id="3">Motor InnoDB</button>
+      <button class="m-card" data-id="4">Regla CASCADE</button>
+      <button class="m-card" data-id="5">Relación 1:N</button>
+    </div>
+    <div class="match-col" id="m-right">
+      <button class="m-card" data-id="4">Borra o actualiza automáticamente los registros hijos relacionados.</button>
+      <button class="m-card" data-id="1">Identifica cada fila de forma única y no puede ser nula.</button>
+      <button class="m-card" data-id="5">La llave foránea siempre se coloca en la tabla del lado "muchos".</button>
+      <button class="m-card" data-id="2">Vincula dos tablas apuntando a la llave primaria de otra tabla.</button>
+      <button class="m-card" data-id="3">Motor de almacenamiento en MySQL que aplica las llaves foráneas.</button>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:8px">
+    <button class="g-btn" id="m-reset">Reiniciar juego</button>
+  </div>
+</section>
+
+<!-- 18. FUENTES -->
+<section class="slide">
+  <h2>Fuentes</h2>
+  <div class="box"><ul>
+    <li>MySQL 8.0 Reference Manual — Backup and Recovery / Foreign Key Constraints</li>
+    <li>WordPress Developer Resources — Hardening WordPress &amp; Data Validation</li>
+    <li>phpMyAdmin Documentation — Importing and Exporting</li>
+  </ul></div>
+</section>
+
+<nav>
+  <button id="prev">← Anterior</button>
+  <span id="num">1 / 21</span>
+  <button id="next">Siguiente →</button>
+</nav>
+
+<script>
+  // Navegación de diapositivas
+  const slides = document.querySelectorAll('.slide');
+  const num = document.getElementById('num');
+  const bar = document.getElementById('bar');
+  let cur = 0;
+
+  function show(n) {
+    slides[cur].classList.remove('active');
+    cur = (n + slides.length) % slides.length;
+    slides[cur].classList.add('active');
+    num.textContent = `${cur + 1} / ${slides.length}`;
+    bar.style.width = `${((cur + 1) / slides.length) * 100}%`;
+  }
+  document.getElementById('prev').onclick = () => show(cur - 1);
+  document.getElementById('next').onclick = () => show(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (document.activeElement.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight') show(cur + 1);
+    if (e.key === 'ArrowLeft') show(cur - 1);
+  });
+  show(0);
+
+  // JUEGO 1: SOPA DE LETRAS (TEMA 1)
+  (function() {
+    const container = document.getElementById('sopa-t1');
+    const words = ['BACKUP', 'EXPORTAR', 'IMPORTAR', 'MYSQLDUMP', 'COMPLETO'];
+    const grid = [
+      'M','Y','S','Q','L','D','U','M','P','R',
+      'X','B','A','C','K','U','P','Z','W','T',
+      'E','X','P','O','R','T','A','R','Q','L',
+      'K','J','H','G','F','D','S','A','Ñ','P',
+      'I','M','P','O','R','T','A','R','V','B',
+      'C','O','M','P','L','E','T','O','N','M',
+      'Z','X','C','V','B','N','M','Q','W','E',
+      'R','T','Y','U','I','O','P','A','S','D',
+      'F','G','H','J','K','L','Ñ','Z','X','C',
+      'V','B','N','M','Q','W','E','R','T','Y'
+    ];
+    const gridEl = document.createElement('div');
+    gridEl.className = 'sopa-grid';
+    const infoEl = document.createElement('div');
+    infoEl.className = 'game-panel';
+    infoEl.innerHTML = `<h3>Palabras a encontrar:</h3><ul class="sopa-words">${words.map(w => `<li data-word="${w}">${w}</li>`).join('')}</ul><button class="g-btn">Reiniciar</button>`;
+
+    const cells = [];
+    grid.forEach(letter => {
+      const cell = document.createElement('div');
+      cell.className = 'sopa-cell';
+      cell.textContent = letter;
+      cell.onclick = () => {
+        if (cell.classList.contains('found')) return;
+        cell.classList.toggle('sel');
+        const selected = cells.filter(c => c.classList.contains('sel'));
+        const word = selected.map(c => c.textContent).join('');
+        const rev = word.split('').reverse().join('');
+        const match = words.find(w => w === word || w === rev);
+        if (match) {
+          selected.forEach(c => { c.classList.remove('sel'); c.classList.add('found'); });
+          infoEl.querySelector(`li[data-word="${match}"]`).classList.add('done');
+        }
+      };
+      gridEl.appendChild(cell);
+      cells.push(cell);
+    });
+
+    infoEl.querySelector('button').onclick = () => {
+      cells.forEach(c => c.classList.remove('sel', 'found'));
+      infoEl.querySelectorAll('li').forEach(li => li.classList.remove('done'));
+    };
+    container.appendChild(gridEl);
+    container.appendChild(infoEl);
+  })();
+
+  // JUEGO 2: CRUCIGRAMA (TEMA 2)
+  (function() {
+    // 11 cols x 9 rows
+    // 1.V: WORDPRESS (col 4, rows 0..8)
+    // 2.H: HTTPS (row 0, cols 1..5 -> cruce en O? No, W está en (0,4), hagamos WORDPRESS en col 4, rows 0..8: W(0,4) O(1,4) R(2,4) D(3,4) P(4,4) R(5,4) E(6,4) S(7,4) S(8,4))
+    // 2.H: HTTPS en row 7, cols 1..5 -> H(7,1) T(7,2) T(7,3) P(7,4)? No, S está en (7,4): H T T P S -> cols 0..4! H(7,0) T(7,1) T(7,2) P(7,3) S(7,4)
+    // 3.H: PLUGINS en row 4, cols 4..10 -> P(4,4) L(4,5) U(4,6) G(4,7) I(4,8) N(4,9) S(4,10)
+    // 4.H: HASH en row 8, cols 1..4 -> H(8,1) A(8,2) S(8,3) H(8,4)? No, (8,4) es S: H A S H -> cols 2..5: H(8,2) A(8,3) S(8,4) H(8,5)
+    // 5.H: FIREWALL en row 2, cols 2..9 -> F(2,2) I(2,3) R(2,4) E(2,5) W(2,6) A(2,7) L(2,8) L(2,9)
+    const layout = [
+      ['','','','','W','','','','','',''],
+      ['','','','','O','','','','','',''],
+      ['','','F','I','R','E','W','A','L','L',''],
+      ['','','','','D','','','','','',''],
+      ['','','','','P','L','U','G','I','N','S'],
+      ['','','','','R','','','','','',''],
+      ['','','','','E','','','','','',''],
+      ['H','T','T','P','S','','','','','',''],
+      ['','','H','A','S','H','','','','','']
+    ];
+    const nums = {'0,4':'1', '7,0':'2', '4,4':'3', '8,2':'4', '2,2':'5'};
+    const gridEl = document.getElementById('cw-grid');
+    const inputs = [];
+
+    layout.forEach((row, r) => {
+      row.forEach((char, c) => {
+        if (!char) {
+          const b = document.createElement('div');
+          b.className = 'cw-blank';
+          gridEl.appendChild(b);
+        } else {
+          const cell = document.createElement('div');
+          cell.className = 'cw-cell';
+          if (nums[`${r},${c}`]) {
+            const sp = document.createElement('span');
+            sp.textContent = nums[`${r},${c}`];
+            cell.appendChild(sp);
+          }
+          const inp = document.createElement('input');
+          inp.maxLength = 1;
+          inp.dataset.ans = char;
+          inp.oninput = () => { cell.classList.remove('ok', 'err'); };
+          cell.appendChild(inp);
+          gridEl.appendChild(cell);
+          inputs.push({inp, cell});
+        }
+      });
+    });
+
+    document.getElementById('cw-check').onclick = () => {
+      inputs.forEach(({inp, cell}) => {
+        const val = inp.value.trim().toUpperCase();
+        if (!val) return;
+        cell.classList.remove('ok', 'err');
+        cell.classList.add(val === inp.dataset.ans ? 'ok' : 'err');
+      });
+    };
+    document.getElementById('cw-reset').onclick = () => {
+      inputs.forEach(({inp, cell}) => { inp.value = ''; cell.classList.remove('ok', 'err'); });
+    };
+  })();
+
+  // JUEGO 3: EMPAREJAR CONCEPTOS (TEMA 3)
+  (function() {
+    let selLeft = null;
+    const leftCards = document.querySelectorAll('#m-left .m-card');
+    const rightCards = document.querySelectorAll('#m-right .m-card');
+
+    leftCards.forEach(card => {
+      card.onclick = () => {
+        if (card.classList.contains('matched')) return;
+        leftCards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        selLeft = card;
+      };
+    });
+
+    rightCards.forEach(card => {
+      card.onclick = () => {
+        if (!selLeft || card.classList.contains('matched')) return;
+        if (selLeft.dataset.id === card.dataset.id) {
+          selLeft.classList.remove('active');
+          selLeft.classList.add('matched');
+          card.classList.add('matched');
+          selLeft = null;
+        } else {
+          card.classList.add('wrong');
+          setTimeout(() => card.classList.remove('wrong'), 500);
+        }
+      };
+    });
+
+    document.getElementById('m-reset').onclick = () => {
+      selLeft = null;
+      leftCards.forEach(c => c.classList.remove('active', 'matched'));
+      rightCards.forEach(c => c.classList.remove('matched', 'wrong'));
+    };
+  })();
+</script>
+</body>
+</html>
