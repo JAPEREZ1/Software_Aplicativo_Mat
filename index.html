@@ -69,19 +69,41 @@
   .leyenda{display:flex;gap:30px;font-size:1.05rem;color:var(--ink)}
   .leyenda span b{padding:2px 8px;border-radius:5px;color:#fff;margin-right:8px}
 
-  /* SOPA DE LETRAS INTERACTIVA */
-  .sopa-wrap{display:flex;gap:32px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px}
-  .sopa-grid{display:grid;grid-template-columns:repeat(10, 42px);gap:4px;background:#fff;padding:14px;border-radius:12px;border:2px solid #cbd5e1;user-select:none}
-  .sopa-cell{width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem;background:#f1f5f9;border-radius:6px;cursor:pointer;transition:.15s;color:var(--ink)}
+  /* JUEGO 1: SOPA DE LETRAS */
+  .game-wrap{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .sopa-grid{display:grid;grid-template-columns:repeat(10, 40px);gap:4px;background:#fff;padding:14px;border-radius:12px;border:2px solid #cbd5e1;user-select:none}
+  .sopa-cell{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;background:#f1f5f9;border-radius:6px;cursor:pointer;transition:.15s;color:var(--ink)}
   .sopa-cell:hover{background:var(--blueL)}
   .sopa-cell.sel{background:var(--amberL);color:var(--amber);border:2px solid var(--amber)}
   .sopa-cell.found{background:var(--green);color:#fff;border:0}
-  .sopa-info{background:#fff;border:1px solid #cbd5e1;border-left:5px solid var(--blue);border-radius:10px;padding:20px 26px;min-width:260px}
-  .sopa-info h3{margin-bottom:12px;color:var(--ink)}
-  .sopa-words{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-  .sopa-words li{font-size:1.15rem;font-weight:600;color:var(--ink);padding:4px 10px;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0}
+  .game-panel{background:#fff;border:1px solid #cbd5e1;border-left:5px solid var(--blue);border-radius:10px;padding:18px 22px;max-width:440px}
+  .game-panel h3{margin-bottom:10px;color:var(--ink)}
+  .sopa-words{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .sopa-words li{font-size:1.05rem;font-weight:600;color:var(--ink);padding:4px 10px;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0}
   .sopa-words li.done{text-decoration:line-through;background:var(--greenL);color:var(--green);border-color:var(--green)}
-  .sopa-btn{background:var(--blue);color:#fff;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.95rem}
+  .g-btn{background:var(--blue);color:#fff;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.95rem;margin-right:8px}
+  .g-btn.g{background:var(--green)}
+
+  /* JUEGO 2: CRUCIGRAMA */
+  .cw-grid{display:grid;grid-template-columns:repeat(11, 38px);gap:3px;background:#0f172a;padding:10px;border-radius:12px}
+  .cw-blank{width:38px;height:38px;background:transparent}
+  .cw-cell{position:relative;width:38px;height:38px;background:#fff;border-radius:4px}
+  .cw-cell span{position:absolute;top:1px;left:3px;font-size:.68rem;font-weight:700;color:var(--blue);pointer-events:none}
+  .cw-cell input{width:100%;height:100%;border:0;background:transparent;text-align:center;font-size:1.15rem;font-weight:700;text-transform:uppercase;color:var(--ink);outline:none}
+  .cw-cell input:focus{background:var(--blueL)}
+  .cw-cell.ok input{background:var(--greenL);color:var(--green)}
+  .cw-cell.err input{background:var(--redL);color:var(--red)}
+  .cw-clues{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .cw-clues li{font-size:.98rem;color:var(--ink);line-height:1.35}
+
+  /* JUEGO 3: EMPAREJAR CONCEPTOS */
+  .match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:860px;width:100%;margin:0 auto}
+  .match-col{display:flex;flex-direction:column;gap:10px}
+  .m-card{background:#fff;border:2px solid #cbd5e1;border-radius:10px;padding:12px 16px;font-size:1.05rem;font-weight:600;color:var(--ink);cursor:pointer;transition:.15s;text-align:left}
+  .m-card:hover{border-color:var(--blue);background:var(--blueL)}
+  .m-card.active{border-color:var(--amber);background:var(--amberL);color:var(--amber)}
+  .m-card.matched{border-color:var(--green);background:var(--greenL);color:var(--green);cursor:default}
+  .m-card.wrong{border-color:var(--red);background:var(--redL);color:var(--red)}
 
   nav{position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--ink);display:flex;align-items:center;justify-content:center;gap:22px}
   nav button{background:#fff;color:var(--ink);border:0;border-radius:6px;padding:8px 22px;font-size:1rem;font-weight:600;cursor:pointer}
@@ -248,12 +270,12 @@
   </div>
 </section>
 
-<!-- ACTIVIDAD TEMA 1: SOPA DE LETRAS -->
+<!-- JUEGO 1: SOPA DE LETRAS (TEMA 1) -->
 <section class="slide">
-  <span class="tema">Actividad - Tema 1</span>
+  <span class="tema">Juego 1 - Tema 1</span>
   <h2>Sopa de letras: Resguardo y restauración</h2>
-  <p class="lead">Haz clic en las letras para marcar las 5 palabras clave del Tema 1.</p>
-  <div class="sopa-wrap" id="sopa-t1"></div>
+  <p class="lead">Haz clic en las letras en orden para marcar las 5 palabras clave del Tema 1.</p>
+  <div class="game-wrap" id="sopa-t1"></div>
 </section>
 
 <!-- 8. CMS: EXPLICACION -->
@@ -376,12 +398,26 @@
   </div>
 </section>
 
-<!-- ACTIVIDAD TEMA 2: SOPA DE LETRAS -->
+<!-- JUEGO 2: CRUCIGRAMA (TEMA 2) -->
 <section class="slide">
-  <span class="tema">Actividad - Tema 2</span>
-  <h2>Sopa de letras: Seguridad en un CMS</h2>
-  <p class="lead">Haz clic en las letras para marcar las 5 palabras clave del Tema 2.</p>
-  <div class="sopa-wrap" id="sopa-t2"></div>
+  <span class="tema">Juego 2 - Tema 2</span>
+  <h2>Crucigrama: Seguridad en un CMS</h2>
+  <p class="lead">Completa las casillas según las pistas de seguridad web.</p>
+  <div class="game-wrap">
+    <div class="cw-grid" id="cw-grid"></div>
+    <div class="game-panel">
+      <h3>Pistas:</h3>
+      <ul class="cw-clues">
+        <li><b>1. Vertical:</b> CMS más popular atacado frecuentemente (9 letras).</li>
+        <li><b>2. Horizontal:</b> Protocolo que cifra el tráfico web con certificado SSL (5 letras).</li>
+        <li><b>3. Horizontal:</b> Complementos de terceros que deben mantenerse actualizados (7 letras).</li>
+        <li><b>4. Horizontal:</b> Método criptográfico con el que se guardan las contraseñas en BD (4 letras).</li>
+        <li><b>5. Horizontal:</b> Cortafuegos que protege aplicaciones web, ej. Wordfence (8 letras).</li>
+      </ul>
+      <button class="g-btn g" id="cw-check">Verificar</button>
+      <button class="g-btn" id="cw-reset">Limpiar</button>
+    </div>
+  </div>
 </section>
 
 <!-- 13. TABLAS Y FK: CONCEPTO -->
@@ -509,12 +545,30 @@ INSERT INTO pedidos (producto, cliente_id) VALUES ('Mouse', 99);   -- ERROR</pre
   </table>
 </section>
 
-<!-- ACTIVIDAD TEMA 3: SOPA DE LETRAS -->
+<!-- JUEGO 3: EMPAREJAR CONCEPTOS (TEMA 3) -->
 <section class="slide">
-  <span class="tema">Actividad - Tema 3</span>
-  <h2>Sopa de letras: Tablas y llaves foráneas</h2>
-  <p class="lead">Haz clic en las letras para marcar las 5 palabras clave del Tema 3.</p>
-  <div class="sopa-wrap" id="sopa-t3"></div>
+  <span class="tema">Juego 3 - Tema 3</span>
+  <h2>Conecta los conceptos: Tablas y llaves foráneas</h2>
+  <p class="lead">Haz clic en un término de la izquierda y luego en su definición correcta de la derecha.</p>
+  <div class="match-wrap">
+    <div class="match-col" id="m-left">
+      <button class="m-card" data-id="1">Llave Primaria (PK)</button>
+      <button class="m-card" data-id="2">Llave Foránea (FK)</button>
+      <button class="m-card" data-id="3">Motor InnoDB</button>
+      <button class="m-card" data-id="4">Regla CASCADE</button>
+      <button class="m-card" data-id="5">Relación 1:N</button>
+    </div>
+    <div class="match-col" id="m-right">
+      <button class="m-card" data-id="4">Borra o actualiza automáticamente los registros hijos relacionados.</button>
+      <button class="m-card" data-id="1">Identifica cada fila de forma única y no puede ser nula.</button>
+      <button class="m-card" data-id="5">La llave foránea siempre se coloca en la tabla del lado "muchos".</button>
+      <button class="m-card" data-id="2">Vincula dos tablas apuntando a la llave primaria de otra tabla.</button>
+      <button class="m-card" data-id="3">Motor de almacenamiento en MySQL que aplica las llaves foráneas.</button>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:8px">
+    <button class="g-btn" id="m-reset">Reiniciar juego</button>
+  </div>
 </section>
 
 <!-- 18. FUENTES -->
@@ -550,109 +604,161 @@ INSERT INTO pedidos (producto, cliente_id) VALUES ('Mouse', 99);   -- ERROR</pre
   document.getElementById('prev').onclick = () => show(cur - 1);
   document.getElementById('next').onclick = () => show(cur + 1);
   document.addEventListener('keydown', e => {
+    if (document.activeElement.tagName === 'INPUT') return;
     if (e.key === 'ArrowRight') show(cur + 1);
     if (e.key === 'ArrowLeft') show(cur - 1);
   });
   show(0);
 
-  // Lógica de Sopa de Letras
-  const sopasData = {
-    'sopa-t1': {
-      words: ['BACKUP', 'EXPORTAR', 'IMPORTAR', 'MYSQLDUMP', 'COMPLETO'],
-      grid: [
-        'M','Y','S','Q','L','D','U','M','P','R',
-        'X','B','A','C','K','U','P','Z','W','T',
-        'E','X','P','O','R','T','A','R','Q','L',
-        'K','J','H','G','F','D','S','A','Ñ','P',
-        'I','M','P','O','R','T','A','R','V','B',
-        'C','O','M','P','L','E','T','O','N','M',
-        'Z','X','C','V','B','N','M','Q','W','E',
-        'R','T','Y','U','I','O','P','A','S','D',
-        'F','G','H','J','K','L','Ñ','Z','X','C',
-        'V','B','N','M','Q','W','E','R','T','Y'
-      ]
-    },
-    'sopa-t2': {
-      words: ['WORDPRESS', 'FIREWALL', 'HTTPS', 'PLUGINS', 'HASH'],
-      grid: [
-        'W','O','R','D','P','R','E','S','S','Q',
-        'A','S','D','F','G','H','J','K','L','Ñ',
-        'F','I','R','E','W','A','L','L','Z','X',
-        'C','V','B','N','M','Q','W','E','R','T',
-        'H','T','T','P','S','Y','U','I','O','P',
-        'P','L','U','G','I','N','S','A','S','D',
-        'F','G','H','A','S','H','J','K','L','Ñ',
-        'Z','X','C','V','B','N','M','Q','W','E',
-        'R','T','Y','U','I','O','P','A','S','D',
-        'F','G','H','J','K','L','Ñ','Z','X','C'
-      ]
-    },
-    'sopa-t3': {
-      words: ['TABLA', 'PRIMARIA', 'FORANEA', 'INNODB', 'CASCADE'],
-      grid: [
-        'T','A','B','L','A','Q','W','E','R','T',
-        'P','R','I','M','A','R','I','A','Y','U',
-        'I','O','P','A','S','D','F','G','H','J',
-        'F','O','R','A','N','E','A','K','L','Ñ',
-        'Z','X','C','V','B','N','M','Q','W','E',
-        'I','N','N','O','D','B','R','T','Y','U',
-        'C','A','S','C','A','D','E','I','O','P',
-        'A','S','D','F','G','H','J','K','L','Ñ',
-        'Z','X','C','V','B','N','M','Q','W','E',
-        'R','T','Y','U','I','O','P','A','S','D'
-      ]
-    }
-  };
-
-  Object.keys(sopasData).forEach(id => {
-    const container = document.getElementById(id);
-    const data = sopasData[id];
+  // JUEGO 1: SOPA DE LETRAS (TEMA 1)
+  (function() {
+    const container = document.getElementById('sopa-t1');
+    const words = ['BACKUP', 'EXPORTAR', 'IMPORTAR', 'MYSQLDUMP', 'COMPLETO'];
+    const grid = [
+      'M','Y','S','Q','L','D','U','M','P','R',
+      'X','B','A','C','K','U','P','Z','W','T',
+      'E','X','P','O','R','T','A','R','Q','L',
+      'K','J','H','G','F','D','S','A','Ñ','P',
+      'I','M','P','O','R','T','A','R','V','B',
+      'C','O','M','P','L','E','T','O','N','M',
+      'Z','X','C','V','B','N','M','Q','W','E',
+      'R','T','Y','U','I','O','P','A','S','D',
+      'F','G','H','J','K','L','Ñ','Z','X','C',
+      'V','B','N','M','Q','W','E','R','T','Y'
+    ];
     const gridEl = document.createElement('div');
     gridEl.className = 'sopa-grid';
-
     const infoEl = document.createElement('div');
-    infoEl.className = 'sopa-info';
-    infoEl.innerHTML = `<h3>Palabras a encontrar:</h3><ul class="sopa-words">${data.words.map(w => `<li data-word="${w}">${w}</li>`).join('')}</ul><button class="sopa-btn">Reiniciar</button>`;
+    infoEl.className = 'game-panel';
+    infoEl.innerHTML = `<h3>Palabras a encontrar:</h3><ul class="sopa-words">${words.map(w => `<li data-word="${w}">${w}</li>`).join('')}</ul><button class="g-btn">Reiniciar</button>`;
 
     const cells = [];
-    data.grid.forEach((letter, idx) => {
+    grid.forEach(letter => {
       const cell = document.createElement('div');
       cell.className = 'sopa-cell';
       cell.textContent = letter;
-      cell.dataset.idx = idx;
       cell.onclick = () => {
         if (cell.classList.contains('found')) return;
         cell.classList.toggle('sel');
-        checkWords();
+        const selected = cells.filter(c => c.classList.contains('sel'));
+        const word = selected.map(c => c.textContent).join('');
+        const rev = word.split('').reverse().join('');
+        const match = words.find(w => w === word || w === rev);
+        if (match) {
+          selected.forEach(c => { c.classList.remove('sel'); c.classList.add('found'); });
+          infoEl.querySelector(`li[data-word="${match}"]`).classList.add('done');
+        }
       };
       gridEl.appendChild(cell);
       cells.push(cell);
     });
 
-    function checkWords() {
-      const selected = cells.filter(c => c.classList.contains('sel'));
-      const word = selected.map(c => c.textContent).join('');
-      const revWord = word.split('').reverse().join('');
-      const match = data.words.find(w => w === word || w === revWord);
-
-      if (match) {
-        selected.forEach(c => {
-          c.classList.remove('sel');
-          c.classList.add('found');
-        });
-        const li = infoEl.querySelector(`li[data-word="${match}"]`);
-        if (li) li.classList.add('done');
-      }
-    }
-
-    infoEl.querySelector('.sopa-btn').onclick = () => {
+    infoEl.querySelector('button').onclick = () => {
       cells.forEach(c => c.classList.remove('sel', 'found'));
       infoEl.querySelectorAll('li').forEach(li => li.classList.remove('done'));
     };
-
     container.appendChild(gridEl);
     container.appendChild(infoEl);
-  });
+  })();
+
+  // JUEGO 2: CRUCIGRAMA (TEMA 2)
+  (function() {
+    // 11 cols x 9 rows
+    // 1.V: WORDPRESS (col 4, rows 0..8)
+    // 2.H: HTTPS (row 0, cols 1..5 -> cruce en O? No, W está en (0,4), hagamos WORDPRESS en col 4, rows 0..8: W(0,4) O(1,4) R(2,4) D(3,4) P(4,4) R(5,4) E(6,4) S(7,4) S(8,4))
+    // 2.H: HTTPS en row 7, cols 1..5 -> H(7,1) T(7,2) T(7,3) P(7,4)? No, S está en (7,4): H T T P S -> cols 0..4! H(7,0) T(7,1) T(7,2) P(7,3) S(7,4)
+    // 3.H: PLUGINS en row 4, cols 4..10 -> P(4,4) L(4,5) U(4,6) G(4,7) I(4,8) N(4,9) S(4,10)
+    // 4.H: HASH en row 8, cols 1..4 -> H(8,1) A(8,2) S(8,3) H(8,4)? No, (8,4) es S: H A S H -> cols 2..5: H(8,2) A(8,3) S(8,4) H(8,5)
+    // 5.H: FIREWALL en row 2, cols 2..9 -> F(2,2) I(2,3) R(2,4) E(2,5) W(2,6) A(2,7) L(2,8) L(2,9)
+    const layout = [
+      ['','','','','W','','','','','',''],
+      ['','','','','O','','','','','',''],
+      ['','','F','I','R','E','W','A','L','L',''],
+      ['','','','','D','','','','','',''],
+      ['','','','','P','L','U','G','I','N','S'],
+      ['','','','','R','','','','','',''],
+      ['','','','','E','','','','','',''],
+      ['H','T','T','P','S','','','','','',''],
+      ['','','H','A','S','H','','','','','']
+    ];
+    const nums = {'0,4':'1', '7,0':'2', '4,4':'3', '8,2':'4', '2,2':'5'};
+    const gridEl = document.getElementById('cw-grid');
+    const inputs = [];
+
+    layout.forEach((row, r) => {
+      row.forEach((char, c) => {
+        if (!char) {
+          const b = document.createElement('div');
+          b.className = 'cw-blank';
+          gridEl.appendChild(b);
+        } else {
+          const cell = document.createElement('div');
+          cell.className = 'cw-cell';
+          if (nums[`${r},${c}`]) {
+            const sp = document.createElement('span');
+            sp.textContent = nums[`${r},${c}`];
+            cell.appendChild(sp);
+          }
+          const inp = document.createElement('input');
+          inp.maxLength = 1;
+          inp.dataset.ans = char;
+          inp.oninput = () => { cell.classList.remove('ok', 'err'); };
+          cell.appendChild(inp);
+          gridEl.appendChild(cell);
+          inputs.push({inp, cell});
+        }
+      });
+    });
+
+    document.getElementById('cw-check').onclick = () => {
+      inputs.forEach(({inp, cell}) => {
+        const val = inp.value.trim().toUpperCase();
+        if (!val) return;
+        cell.classList.remove('ok', 'err');
+        cell.classList.add(val === inp.dataset.ans ? 'ok' : 'err');
+      });
+    };
+    document.getElementById('cw-reset').onclick = () => {
+      inputs.forEach(({inp, cell}) => { inp.value = ''; cell.classList.remove('ok', 'err'); });
+    };
+  })();
+
+  // JUEGO 3: EMPAREJAR CONCEPTOS (TEMA 3)
+  (function() {
+    let selLeft = null;
+    const leftCards = document.querySelectorAll('#m-left .m-card');
+    const rightCards = document.querySelectorAll('#m-right .m-card');
+
+    leftCards.forEach(card => {
+      card.onclick = () => {
+        if (card.classList.contains('matched')) return;
+        leftCards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        selLeft = card;
+      };
+    });
+
+    rightCards.forEach(card => {
+      card.onclick = () => {
+        if (!selLeft || card.classList.contains('matched')) return;
+        if (selLeft.dataset.id === card.dataset.id) {
+          selLeft.classList.remove('active');
+          selLeft.classList.add('matched');
+          card.classList.add('matched');
+          selLeft = null;
+        } else {
+          card.classList.add('wrong');
+          setTimeout(() => card.classList.remove('wrong'), 500);
+        }
+      };
+    });
+
+    document.getElementById('m-reset').onclick = () => {
+      selLeft = null;
+      leftCards.forEach(c => c.classList.remove('active', 'matched'));
+      rightCards.forEach(c => c.classList.remove('matched', 'wrong'));
+    };
+  })();
 </script>
 </body>
 </html>
