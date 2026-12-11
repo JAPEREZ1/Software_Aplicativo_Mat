@@ -1,0 +1,10 @@
+# Bases de datos y seguridad web
+
+## 1. Resguardo y restauración de base de datos
+Un resguardo es una copia de la estructura y datos en un archivo .sql para recuperarse ante fallos, errores o ataques, y debe hacerse periódicamente o antes de cambios importantes. Existen respaldos completos que lo hace a toda la base de datos, diferenciales (cambios desde el último completo), incrementales (cambios desde la última copia), lógicos (.sql) y físicos archivos de el servidor, recomendándose guardar 3 copias en 2 medios distintos con 1 externa, nombrarlas con fecha y probar la restauración. Se exporta con phpMyAdmin (Exportar, Rápido, SQL) o el comando mysqldump, y se importa en una BD vacía con phpMyAdmin (Importar) o el comando mysql.
+
+## 2. Seguridad en un CMS
+Un CMS como WordPress guarda contenido, usuarios y contraseñas encriptadas en una base de datos, siendo muy atacado por su popularidad y extensiones desactualizadas para robar datos, meter virus o tirar el sitio. Se protege usando contraseñas fuertes, verificación en dos pasos, eliminando el usuario admin, actualizando plugins y temas, filtrando formularios contra ataques de código y activando HTTPS. Además se restringen permisos de archivos, se usa un usuario de BD propio y se bloquea la edición de código desde el panel; ante un ataque se aísla el sitio, se cambian claves, se analiza y se restaura un respaldo limpio.
+
+## 3. Tablas y llaves foráneas
+Una tabla organiza datos en columnas y filas, donde la llave primaria (PK) identifica cada fila de forma única y la llave foránea (FK) conecta tablas apuntando a otra PK para evitar datos huérfanos y mantener el orden. Las relaciones pueden ser uno a uno (1:1), uno a muchos (1:N, donde la FK va en el lado muchos) o muchos a muchos (N:M, usando una tabla intermedia), y se crean primero haciendo la tabla principal y luego la secundaria con el mismo tipo de dato. Al borrar o cambiar un registro principal se puede elegir borrar también sus datos relacionados (CASCADE), dejarlos vacíos (SET NULL) o bloquear el borrado si existen datos asociados (RESTRICT / NO ACTION).
