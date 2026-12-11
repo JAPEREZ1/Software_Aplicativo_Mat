@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exposición: Bases de Datos y Seguridad CMS</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter para legibilidad limpia -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Slate 50 */
+            color: #1e293b; /* Slate 800 */
+        }
+        /* Animación suave para el cambio de pestañas */
+        .tab-content {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Estilo personalizado para barras de desplazamiento en diagramas móviles */
+        .svg-container::-webkit-scrollbar {
+            height: 6px;
+        }
+        .svg-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .svg-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Encabezado Principal -->
+    <header class="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 text-white shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+            <!-- Barra superior de Integrantes del Grupo -->
+            <div class="mb-6 pb-4 border-b border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-blue-300 uppercase tracking-wider">
+                    <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <span>Integrantes del Grupo:</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white text-xs sm:text-sm font-medium shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+                        Danny Calle
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white text-xs sm:text-sm font-medium shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        Bryam Villalva
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white text-xs sm:text-sm font-medium shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+                        Mateo Ureña
+                    </span>
+                </div>
+            </div>
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold uppercase tracking-wider mb-3">
+                        Material de Exposición &bull; Ingeniería y Sistemas
+                    </span>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+                        Gestión de Datos y Seguridad Web
+                    </h1>
+                    <p class="mt-2 text-slate-300 text-sm sm:text-base max-w-2xl">
+                        Guía visual e interactiva sobre protección de información, seguridad en plataformas CMS y arquitectura relacional.
+                    </p>
+                </div>
+                <!-- Indicador rápido de teclado para presentación -->
+                <div class="hidden lg:flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-4 py-2.5 rounded-xl text-xs text-slate-300">
+                    <span>Atajos de exposición:</span>
+                    <kbd class="px-2 py-1 bg-slate-700 text-white rounded font-mono">1</kbd>
+                    <kbd class="px-2 py-1 bg-slate-700 text-white rounded font-mono">2</kbd>
+                    <kbd class="px-2 py-1 bg-slate-700 text-white rounded font-mono">3</kbd>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barra de Navegación por Pestañas (Sticky) -->
+    <nav class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm" aria-label="Navegación de temas">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="grid grid-cols-3 gap-2 sm:gap-4" role="tablist">
+                <!-- Botón Tema 1 -->
+                <button id="btn-tema-1" onclick="cambiarTema(1)" role="tab" aria-selected="true"
+                    class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 px-3 py-3 sm:px-5 sm:py-3.5 rounded-xl font-semibold text-xs sm:text-sm md:text-base transition-all duration-200 bg-blue-600 text-white shadow-md shadow-blue-600/20 ring-2 ring-blue-600">
+                    <span class="flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white/20 text-xs sm:text-sm font-bold">1</span>
+                    <span class="text-center sm:text-left leading-tight">Resguardo y Restauración BD</span>
+                </button>
+
+                <!-- Botón Tema 2 -->
+                <button id="btn-tema-2" onclick="cambiarTema(2)" role="tab" aria-selected="false"
+                    class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 px-3 py-3 sm:px-5 sm:py-3.5 rounded-xl font-semibold text-xs sm:text-sm md:text-base transition-all duration-200 bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900">
+                    <span class="flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold">2</span>
+                    <span class="text-center sm:text-left leading-tight">Seguridad en CMS</span>
+                </button>
+
+                <!-- Botón Tema 3 -->
+                <button id="btn-tema-3" onclick="cambiarTema(3)" role="tab" aria-selected="false"
+                    class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 px-3 py-3 sm:px-5 sm:py-3.5 rounded-xl font-semibold text-xs sm:text-sm md:text-base transition-all duration-200 bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900">
+                    <span class="flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold">3</span>
+                    <span class="text-center sm:text-left leading-tight">Tablas y Llaves Foráneas</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenedor Principal de Contenido -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- ===================================================================== -->
+        <!-- TEMA 1: RESGUARDO Y RESTAURACIÓN DE BASE DE DATOS                     -->
+        <!-- ===================================================================== -->
+        <section id="contenido-tema-1" class="tab-content space-y-8" role="tabpanel">
+            <!-- Encabezado del Tema -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-3 text-blue-600 font-semibold text-sm uppercase tracking-wider mb-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+                    </svg>
+                    <span>Tema 01 &bull; Continuidad Operativa</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Resguardo y Restauración de Base de Datos (BD)</h2>
+                <p class="mt-3 text-slate-600 text-base sm:text-lg leading-relaxed">
+                    El <strong class="text-slate-800">resguardo (backup)</strong> consiste en generar copias de seguridad periódicas de la información almacenada para evitar su pérdida definitiva. Por su parte, la <strong class="text-slate-800">restauración</strong> es el proceso de recuperar y volver a cargar esa copia en el sistema cuando ocurre un fallo de hardware, un borrado accidental o un ataque informático.
+                </p>
+            </div>
+
+            <!-- Diagrama Visual SVG: Flujo de Resguardo y Restauración -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900">Diagrama de Flujo: Ciclo de Resguardo y Recuperación</h3>
+                        <p class="text-sm text-slate-500">Ruta desde la operación normal hasta la recuperación tras un incidente</p>
+                    </div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 self-start">
+                        Esquema Operativo
+                    </span>
+                </div>
+
+                <div class="svg-container overflow-x-auto pb-2">
+                    <svg viewBox="0 0 920 270" class="w-full min-w-[760px] h-auto select-none" role="img" aria-label="Diagrama de flujo de Resguardo y Restauración de Base de Datos">
+                        <defs>
+                            <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+                            </marker>
+                            <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                            </marker>
+                            <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+                            </marker>
+                        </defs>
+
+                        <!-- Fondo sutil de zonas -->
+                        <rect x="10" y="10" width="900" height="250" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+                        
+                        <!-- Etiquetas de fase superior -->
+                        <text x="235" y="36" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="700" letter-spacing="0.06em">FASE 1: PREVENCIÓN (RESGUARDO)</text>
+                        <line x1="460" y1="24" x2="460" y2="246" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4"/>
+                        <text x="685" y="36" text-anchor="middle" fill="#047857" font-size="12" font-weight="700" letter-spacing="0.06em">FASE 2: CONTINGENCIA (RESTAURACIÓN)</text>
+
+                        <!-- NODO 1: Base de Datos Activa -->
+                        <g transform="translate(30, 80)">
+                            <rect width="160" height="115" rx="14" fill="#ffffff" stroke="#3b82f6" stroke-width="2"/>
+                            <rect width="160" height="32" rx="12" fill="#eff6ff"/>
+                            <text x="80" y="21" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="700">1. BD ACTIVA</text>
+                            <!-- Icono Cilindro BD -->
+                            <ellipse cx="80" cy="54" rx="22" ry="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+                            <path d="M58 54 v22 c0 4 10 7 22 7 s22-3 22-7 V54" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+                            <path d="M58 65 c0 4 10 7 22 7 s22-3 22-7" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+                            <text x="80" y="102" text-anchor="middle" fill="#475569" font-size="11" font-weight="500">Datos en producción</text>
+                        </g>
+
+                        <!-- Flecha 1 -> 2 -->
+                        <line x1="190" y1="137" x2="232" y2="137" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+                        <!-- NODO 2: Proceso de Resguardo -->
+                        <g transform="translate(240, 72)">
+                            <rect width="185" height="130" rx="14" fill="#2563eb"/>
+                            <text x="92.5" y="28" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">2. PROCESO RESGUARDO</text>
+                            <rect x="14" y="42" width="157" height="24" rx="6" fill="#1d4ed8"/>
+                            <text x="92.5" y="58" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="600">&bull; Completo (Full)</text>
+                            <rect x="14" y="72" width="157" height="24" rx="6" fill="#1d4ed8"/>
+                            <text x="92.5" y="88" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="600">&bull; Incremental / Diferencial</text>
+                            <text x="92.5" y="116" text-anchor="middle" fill="#bfdbfe" font-size="10.5">Extracción y cifrado</text>
+                        </g>
+
+                        <!-- Flecha 2 -> 3 (Almacenamiento Seguro en el centro-arriba/abajo) -->
+                        <path d="M 425 137 L 485 137" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+                        <!-- NODO 3: Almacenamiento Seguro -->
+                        <g transform="translate(493, 62)">
+                            <rect width="175" height="150" rx="14" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                            <rect width="175" height="32" rx="12" fill="#0f172a"/>
+                            <text x="87.5" y="21" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">3. BÓVEDA SEGURA</text>
+                            <!-- Icono Nube / Servidor -->
+                            <path d="M68 74 a14 14 0 0 1 27-4 a11 11 0 0 1 13 11 a10 10 0 0 1 -9 10 h-31 a11 11 0 0 1 0-21 z" fill="#e2e8f0" stroke="#334155" stroke-width="1.8"/>
+                            <text x="87.5" y="112" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="700">Nube / Servidor Externo</text>
+                            <text x="87.5" y="130" text-anchor="middle" fill="#64748b" font-size="10.5">Copia aislada (Regla 3-2-1)</text>
+                        </g>
+
+                        <!-- Indicador de Fallo encima de la flecha de restauración -->
+                        <g transform="translate(675, 52)">
+                            <rect x="0" y="0" width="96" height="26" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.2"/>
+                            <text x="48" y="17" text-anchor="middle" fill="#b45309" font-size="10.5" font-weight="700">&#9888; Ante Fallo</text>
+                        </g>
+
+                        <!-- Flecha 3 -> 4 (Restauración) -->
+                        <line x1="668" y1="137" x2="722" y2="137" stroke="#059669" stroke-width="2.5" marker-end="url(#arrow-emerald)"/>
+                        <text x="695" y="126" text-anchor="middle" fill="#047857" font-size="10" font-weight="700">Restaurar</text>
+
+                        <!-- NODO 4: Base de Datos Recuperada -->
+                        <g transform="translate(730, 80)">
+                            <rect width="160" height="115" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+                            <rect width="160" height="32" rx="12" fill="#059669"/>
+                            <text x="80" y="21" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">4. BD RECUPERADA</text>
+                            <!-- Icono Check -->
+                            <circle cx="80" cy="64" r="17" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                            <path d="M72 64 l5 5 l11-11" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <text x="80" y="102" text-anchor="middle" fill="#065f46" font-size="11" font-weight="600">Servicio restablecido</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Tarjetas de Tipos de Respaldo y Buenas Prácticas -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Columna Izquierda: Tipos Principales (7 columnas) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+                    <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                        Tipos Principales de Respaldo
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex items-center justify-between mb-1">
+                                <h4 class="font-bold text-slate-900">1. Respaldo Completo (Full)</h4>
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800">Base fundamental</span>
+                            </div>
+                            <p class="text-sm text-slate-600">Copia absolutamente toda la base de datos de principio a fin. Es el más rápido de restaurar, pero ocupa más espacio y tarda más en realizarse.</p>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex items-center justify-between mb-1">
+                                <h4 class="font-bold text-slate-900">2. Respaldo Incremental</h4>
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Máximo ahorro</span>
+                            </div>
+                            <p class="text-sm text-slate-600">Guarda únicamente los datos que cambiaron o se agregaron desde el <strong>último respaldo realizado</strong> (sea completo o incremental). Es muy rápido y ligero.</p>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="flex items-center justify-between mb-1">
+                                <h4 class="font-bold text-slate-900">3. Respaldo Diferencial</h4>
+                                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800">Punto medio</span>
+                            </div>
+                            <p class="text-sm text-slate-600">Copia todos los cambios acumulados desde el <strong>último respaldo completo</strong>. Facilita la restauración porque solo requiere el respaldo completo y el último diferencial.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Buenas Prácticas (5 columnas) -->
+                <div class="lg:col-span-5 bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 text-xs font-semibold mb-3">
+                            Estándar de Oro
+                        </span>
+                        <h3 class="text-xl font-bold mb-4">Buenas Prácticas Clave</h3>
+                        
+                        <!-- Regla 3-2-1 destacada -->
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-4 mb-5">
+                            <h4 class="font-bold text-blue-300 text-base mb-2">La Regla 3 - 2 - 1</h4>
+                            <ul class="space-y-2 text-sm text-slate-200">
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-blue-400">3</span>
+                                    <span><strong>Copias totales</strong> de tus datos (el original + 2 respaldos).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-blue-400">2</span>
+                                    <span><strong>Medios distintos</strong> de almacenamiento (ej. disco local y servidor externo).</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="font-bold text-blue-400">1</span>
+                                    <span><strong>Copia fuera del sitio</strong> (en la nube o ubicación física remota).</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <ul class="space-y-3 text-sm text-slate-300">
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span><strong>Automatización:</strong> Programar tareas automáticas para evitar olvidos humanos.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span><strong>Pruebas periódicas:</strong> Simular restauraciones regularmente; un respaldo sin probar no garantiza recuperación.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Juego interactivo: Completar palabras -->
+            <div class="bg-gradient-to-br from-blue-50 to-white rounded-2xl p-6 sm:p-8 border border-blue-200 shadow-sm" id="juego-palabras">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold uppercase tracking-wider">Juego 1</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-3">Completa el Plan de Recuperación</h3>
+                        <p class="text-sm text-slate-600 mt-1">Escribe el concepto que falta en cada oración. Las pistas muestran las letras iniciales.</p>
+                    </div>
+                    <div class="shrink-0 rounded-xl bg-white border border-blue-200 px-4 py-3 text-center">
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Aciertos</span>
+                        <span id="palabras-puntaje" class="text-2xl font-extrabold text-blue-700">0/5</span>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <label class="flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl bg-white border border-slate-200 p-4 text-sm text-slate-700">
+                        <span class="flex-1">El <input data-palabra="backup" class="palabra-input mx-1 w-28 rounded-md border border-slate-300 px-2 py-1 font-semibold uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Palabra faltante 1"> guarda una copia de la base de datos.</span>
+                        <button type="button" data-pista="backup" class="pista-palabra px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Pista: B____P</button>
+                    </label>
+                    <label class="flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl bg-white border border-slate-200 p-4 text-sm text-slate-700">
+                        <span class="flex-1">La <input data-palabra="restauracion" class="palabra-input mx-1 w-32 rounded-md border border-slate-300 px-2 py-1 font-semibold lowercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Palabra faltante 2"> devuelve el servicio después de un incidente.</span>
+                        <button type="button" data-pista="restauracion" class="pista-palabra px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Pista: R__________N</button>
+                    </label>
+                    <label class="flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl bg-white border border-slate-200 p-4 text-sm text-slate-700">
+                        <span class="flex-1">El respaldo <input data-palabra="completo" class="palabra-input mx-1 w-28 rounded-md border border-slate-300 px-2 py-1 font-semibold lowercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Palabra faltante 3"> copia toda la información.</span>
+                        <button type="button" data-pista="completo" class="pista-palabra px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Pista: C_______O</button>
+                    </label>
+                    <label class="flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl bg-white border border-slate-200 p-4 text-sm text-slate-700">
+                        <span class="flex-1">El respaldo <input data-palabra="incremental" class="palabra-input mx-1 w-32 rounded-md border border-slate-300 px-2 py-1 font-semibold lowercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Palabra faltante 4"> guarda solo lo cambiado desde el último respaldo.</span>
+                        <button type="button" data-pista="incremental" class="pista-palabra px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Pista: I_________L</button>
+                    </label>
+                    <label class="flex flex-col sm:flex-row sm:items-center gap-2 rounded-xl bg-white border border-slate-200 p-4 text-sm text-slate-700">
+                        <span class="flex-1">La <input data-palabra="recuperacion" class="palabra-input mx-1 w-32 rounded-md border border-slate-300 px-2 py-1 font-semibold lowercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Palabra faltante 5"> confirma que los datos vuelven a estar disponibles.</span>
+                        <button type="button" data-pista="recuperacion" class="pista-palabra px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold">Pista: R__________N</button>
+                    </label>
+                </div>
+
+                <div id="palabras-resultado" class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700" aria-live="polite">
+                    Completa las cinco respuestas y comprueba tu plan.
+                </div>
+                <div class="mt-4 flex flex-wrap justify-end gap-2">
+                    <button type="button" id="palabras-comprobar" class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-semibold text-sm transition">Comprobar respuestas</button>
+                    <button type="button" id="palabras-reset" class="px-4 py-2 rounded-lg border border-blue-300 text-blue-700 bg-white hover:bg-blue-50 font-semibold text-sm transition">Reiniciar</button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TEMA 2: SEGURIDAD EN CMS                                              -->
+        <!-- ===================================================================== -->
+        <section id="contenido-tema-2" class="tab-content hidden space-y-8" role="tabpanel">
+            <!-- Encabezado del Tema -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-3 text-blue-600 font-semibold text-sm uppercase tracking-wider mb-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <span>Tema 02 &bull; Defensa en Plataformas Web</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Seguridad en CMS (Sistemas de Gestión de Contenidos)</h2>
+                <p class="mt-3 text-slate-600 text-base sm:text-lg leading-relaxed">
+                    Conjunto de configuraciones, buenas prácticas y barreras técnicas destinadas a proteger plataformas como <strong class="text-slate-800">WordPress, Joomla o Drupal</strong> frente a accesos no autorizados, inyección de malware, desfiguración web o robo de información sensible.
+                </p>
+            </div>
+
+            <!-- Diagrama Visual SVG: Defensa en Capas del CMS -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900">Diagrama de Defensa en Capas (Escudo CMS)</h3>
+                        <p class="text-sm text-slate-500">Cómo las barreras de seguridad bloquean las amenazas antes de llegar al núcleo</p>
+                    </div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 self-start">
+                        Arquitectura Defensiva
+                    </span>
+                </div>
+
+                <div class="svg-container overflow-x-auto pb-2">
+                    <svg viewBox="0 0 920 320" class="w-full min-w-[760px] h-auto select-none" role="img" aria-label="Diagrama de seguridad en capas para un CMS">
+                        <rect x="10" y="10" width="900" height="300" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+                        <!-- COLUMNA IZQUIERDA: AMENAZAS EXTERNAS -->
+                        <text x="135" y="38" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="700" letter-spacing="0.05em">AMENAZAS EXTERNAS</text>
+
+                        <!-- Amenaza 1 -->
+                        <g transform="translate(30, 55)">
+                            <rect width="210" height="62" rx="12" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+                            <circle cx="28" cy="31" r="14" fill="#fee2e2"/>
+                            <text x="28" y="36" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">!</text>
+                            <text x="52" y="27" fill="#991b1b" font-size="12" font-weight="700">Ataques Fuerza Bruta</text>
+                            <text x="52" y="45" fill="#b91c1c" font-size="10.5">Bots probando contraseñas</text>
+                        </g>
+
+                        <!-- Amenaza 2 -->
+                        <g transform="translate(30, 132)">
+                            <rect width="210" height="62" rx="12" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+                            <circle cx="28" cy="31" r="14" fill="#fee2e2"/>
+                            <text x="28" y="36" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">!</text>
+                            <text x="52" y="27" fill="#991b1b" font-size="12" font-weight="700">Plugins Vulnerables</text>
+                            <text x="52" y="45" fill="#b91c1c" font-size="10.5">Extensiones sin actualizar</text>
+                        </g>
+
+                        <!-- Amenaza 3 -->
+                        <g transform="translate(30, 209)">
+                            <rect width="210" height="62" rx="12" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.5"/>
+                            <circle cx="28" cy="31" r="14" fill="#fee2e2"/>
+                            <text x="28" y="36" text-anchor="middle" fill="#dc2626" font-size="14" font-weight="800">!</text>
+                            <text x="52" y="27" fill="#991b1b" font-size="12" font-weight="700">Malware e Inyección</text>
+                            <text x="52" y="45" fill="#b91c1c" font-size="10.5">Código malicioso y spam</text>
+                        </g>
+
+                        <!-- Líneas de ataque bloqueadas (X roja) -->
+                        <g stroke="#ef4444" stroke-width="2" stroke-dasharray="4 4">
+                            <line x1="240" y1="86" x2="325" y2="115"/>
+                            <line x1="240" y1="163" x2="325" y2="163"/>
+                            <line x1="240" y1="240" x2="325" y2="210"/>
+                        </g>
+                        <!-- Símbolos de bloqueo -->
+                        <g transform="translate(318, 103)">
+                            <circle cx="12" cy="12" r="11" fill="#dc2626"/>
+                            <path d="M8 8 L16 16 M16 8 L8 16" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                        </g>
+                        <g transform="translate(318, 151)">
+                            <circle cx="12" cy="12" r="11" fill="#dc2626"/>
+                            <path d="M8 8 L16 16 M16 8 L8 16" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                        </g>
+                        <g transform="translate(318, 198)">
+                            <circle cx="12" cy="12" r="11" fill="#dc2626"/>
+                            <path d="M8 8 L16 16 M16 8 L8 16" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- CENTRO: NÚCLEO CMS PROTEGIDO POR ANILLOS -->
+                        <text x="615" y="38" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="700" letter-spacing="0.05em">PERÍMETRO DE PROTECCIÓN EN CAPAS</text>
+
+                        <!-- Capa Exterior: Firewall / WAF + SSL -->
+                        <rect x="355" y="52" width="520" height="232" rx="24" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="615" y="76" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="700">CAPA 1: Firewall Web (WAF) + Certificado SSL / HTTPS</text>
+
+                        <!-- Capa Media: Actualizaciones y Control de Acceso -->
+                        <rect x="385" y="90" width="460" height="174" rx="18" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+                        <text x="615" y="113" text-anchor="middle" fill="#1e3a8a" font-size="11.5" font-weight="700">CAPA 2: Actualizaciones Constantes + 2FA + Roles Mínimos</text>
+
+                        <!-- Núcleo Central: CMS -->
+                        <rect x="445" y="128" width="340" height="114" rx="14" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+                        <!-- Icono Escudo -->
+                        <path d="M615 142 l16 6 v12 c0 10-7 18-16 21 c-9-3-16-11-16-21 v-12 z" fill="#3b82f6"/>
+                        <path d="M609 161 l4 4 l8-8" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        
+                        <text x="615" y="203" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">NÚCLEO CMS SEGURO</text>
+                        <text x="615" y="223" text-anchor="middle" fill="#94a3b8" font-size="11">WordPress &bull; Joomla &bull; Drupal</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Tarjetas: Amenazas Comunes vs Medidas Clave -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Amenazas Comunes -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Amenazas Comunes</h3>
+                    </div>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 mt-2 shrink-0"></span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">Plugins y temas desactualizados</h4>
+                                <p class="text-sm text-slate-600">Son la principal puerta de entrada para atacantes que explotan fallos de código ya conocidos.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 mt-2 shrink-0"></span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">Ataques de fuerza bruta</h4>
+                                <p class="text-sm text-slate-600">Programas automatizados prueban miles de combinaciones de usuario y contraseña por minuto.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 mt-2 shrink-0"></span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">Contraseñas débiles y usuarios genéricos</h4>
+                                <p class="text-sm text-slate-600">Mantener nombres como <code class="bg-slate-100 px-1.5 py-0.5 rounded text-rose-700 font-mono text-xs">admin</code> facilita el trabajo de los intrusos.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 mt-2 shrink-0"></span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">Inyección de código (SQLi / XSS)</h4>
+                                <p class="text-sm text-slate-600">Inserción de scripts maliciosos en formularios para robar sesiones o alterar la base de datos.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Medidas Clave de Protección -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-3 mb-5">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900">Medidas Clave de Protección</h3>
+                    </div>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">Actualizaciones al día</h4>
+                                <p class="text-sm text-slate-600">Mantener actualizado el núcleo del CMS, los temas y eliminar los plugins que no se utilicen.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">Autenticación en dos pasos (2FA)</h4>
+                                <p class="text-sm text-slate-600">Exigir un segundo código temporal desde el teléfono además de la contraseña.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">Limitar intentos de inicio de sesión</h4>
+                                <p class="text-sm text-slate-600">Bloquear temporalmente las direcciones IP tras varios intentos fallidos consecutivos.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">Certificado SSL (HTTPS) y Roles</h4>
+                                <p class="text-sm text-slate-600">Cifrar el tráfico entre usuario y servidor, y asignar permisos mínimos según cada rol (Editor, Autor).</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Juego interactivo: unir amenazas con protecciones -->
+            <div class="bg-gradient-to-br from-indigo-50 to-white rounded-2xl p-6 sm:p-8 border border-indigo-200 shadow-sm" id="juego-uniones">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold uppercase tracking-wider">Juego 2</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-3">Une el Riesgo con su Protección</h3>
+                        <p class="text-sm text-slate-600 mt-1">Haz clic en una amenaza y luego en su contramedida. Puedes limpiar todas las conexiones.</p>
+                    </div>
+                    <div class="shrink-0 rounded-xl bg-white border border-indigo-200 px-4 py-3 text-center">
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Aciertos</span>
+                        <span id="uniones-puntaje" class="text-2xl font-extrabold text-indigo-700">0/4</span>
+                    </div>
+                </div>
+
+                <div id="uniones-area" class="relative overflow-hidden rounded-xl border border-indigo-100 bg-white p-4 sm:p-6">
+                    <svg id="uniones-svg" class="absolute inset-0 h-full w-full pointer-events-none z-10" aria-hidden="true"></svg>
+                    <div class="grid grid-cols-2 gap-10 sm:gap-20 relative z-20">
+                        <div class="space-y-3">
+                            <p class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-3">Amenazas o fallos</p>
+                            <button type="button" data-union-left="bruta" class="union-left w-full rounded-xl border-2 border-slate-200 bg-rose-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-rose-400 transition">Fuerza bruta</button>
+                            <button type="button" data-union-left="plugin" class="union-left w-full rounded-xl border-2 border-slate-200 bg-rose-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-rose-400 transition">Plugin sin actualizar</button>
+                            <button type="button" data-union-left="admin" class="union-left w-full rounded-xl border-2 border-slate-200 bg-rose-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-rose-400 transition">Usuario admin por defecto</button>
+                            <button type="button" data-union-left="ssl" class="union-left w-full rounded-xl border-2 border-slate-200 bg-rose-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-rose-400 transition">Sin HTTPS / SSL</button>
+                        </div>
+                        <div class="space-y-3">
+                            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-3">Contramedidas</p>
+                            <button type="button" data-union-right="ssl" class="union-right w-full rounded-xl border-2 border-slate-200 bg-emerald-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-emerald-400 transition">Activar certificado SSL</button>
+                            <button type="button" data-union-right="bruta" class="union-right w-full rounded-xl border-2 border-slate-200 bg-emerald-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-emerald-400 transition">2FA y límite de intentos</button>
+                            <button type="button" data-union-right="admin" class="union-right w-full rounded-xl border-2 border-slate-200 bg-emerald-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-emerald-400 transition">Cambiar usuario y clave fuerte</button>
+                            <button type="button" data-union-right="plugin" class="union-right w-full rounded-xl border-2 border-slate-200 bg-emerald-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-emerald-400 transition">Actualizar y borrar plugins en desuso</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="uniones-resultado" class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700" aria-live="polite">
+                    Selecciona una amenaza y conecta su protección.
+                </div>
+                <div class="mt-4 flex flex-wrap justify-end gap-2">
+                    <button type="button" id="uniones-comprobar" class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 font-semibold text-sm transition">Comprobar conexiones</button>
+                    <button type="button" id="uniones-limpiar" class="px-4 py-2 rounded-lg border border-indigo-300 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold text-sm transition">Limpiar conexiones</button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TEMA 3: TABLAS Y LLAVES FORÁNEAS                                      -->
+        <!-- ===================================================================== -->
+        <section id="contenido-tema-3" class="tab-content hidden space-y-8" role="tabpanel">
+            <!-- Encabezado del Tema -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-3 text-blue-600 font-semibold text-sm uppercase tracking-wider mb-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <span>Tema 03 &bull; Bases de Datos Relacionales</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Tablas y Llaves Foráneas</h2>
+                <p class="mt-3 text-slate-600 text-base sm:text-lg leading-relaxed">
+                    En una base de datos relacional, las <strong class="text-slate-800">tablas</strong> organizan la información en filas (registros) y columnas (campos). Una <strong class="text-slate-800">llave foránea (Foreign Key)</strong> es un campo en una tabla que apunta a la llave primaria (Primary Key) de otra tabla para conectarlas y garantizar la integridad referencial.
+                </p>
+            </div>
+
+            <!-- Diagrama Visual SVG: Modelo Entidad-Relación (1:N) -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900">Diagrama Entidad-Relación (Relación 1 a Muchos)</h3>
+                        <p class="text-sm text-slate-500">Un cliente puede realizar múltiples pedidos, conectados mediante <code class="text-blue-700 font-semibold">id_cliente</code></p>
+                    </div>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 self-start">
+                        Integridad Referencial (1:N)
+                    </span>
+                </div>
+
+                <div class="svg-container overflow-x-auto pb-2">
+                    <svg viewBox="0 0 920 290" class="w-full min-w-[760px] h-auto select-none" role="img" aria-label="Diagrama Entidad-Relación entre Tabla Clientes y Tabla Pedidos">
+                        <rect x="10" y="10" width="900" height="270" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+                        <!-- TABLA 1: CLIENTES (Izquierda) -->
+                        <g transform="translate(65, 48)">
+                            <!-- Sombra sutil -->
+                            <rect x="4" y="4" width="310" height="190" rx="12" fill="#e2e8f0"/>
+                            <!-- Contenedor Tabla -->
+                            <rect width="310" height="190" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                            <!-- Cabecera Tabla -->
+                            <path d="M0 12 a12 12 0 0 1 12-12 h286 a12 12 0 0 1 12 12 v32 h-310 z" fill="#1e293b"/>
+                            <text x="155" y="27" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">TABLA: Clientes</text>
+
+                            <!-- Fila 1: id_cliente [PK] -->
+                            <rect x="2" y="44" width="306" height="46" fill="#eff6ff"/>
+                            <line x1="0" y1="90" x2="310" y2="90" stroke="#cbd5e1" stroke-width="1"/>
+                            <rect x="14" y="55" width="36" height="22" rx="5" fill="#2563eb"/>
+                            <text x="32" y="70" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">PK</text>
+                            <text x="62" y="71" fill="#1e3a8a" font-size="13.5" font-weight="700" font-family="monospace">id_cliente</text>
+                            <text x="292" y="71" text-anchor="end" fill="#64748b" font-size="11.5" font-family="monospace">INT (Único)</text>
+
+                            <!-- Fila 2: nombre -->
+                            <line x1="0" y1="138" x2="310" y2="138" stroke="#e2e8f0" stroke-width="1"/>
+                            <text x="22" y="119" fill="#334155" font-size="13.5" font-weight="600" font-family="monospace">nombre</text>
+                            <text x="292" y="119" text-anchor="end" fill="#64748b" font-size="11.5" font-family="monospace">VARCHAR(100)</text>
+
+                            <!-- Fila 3: correo -->
+                            <text x="22" y="168" fill="#334155" font-size="13.5" font-weight="600" font-family="monospace">correo</text>
+                            <text x="292" y="168" text-anchor="end" fill="#64748b" font-size="11.5" font-family="monospace">VARCHAR(120)</text>
+                        </g>
+
+                        <!-- CONECTOR RELACIÓN 1:N -->
+                        <g>
+                            <!-- Etiqueta superior de relación -->
+                            <rect x="405" y="58" width="110" height="28" rx="14" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+                            <text x="460" y="76" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="800">Relación 1 : N</text>
+
+                            <!-- Línea conectora desde PK Clientes (y=115) hasta FK Pedidos (y=248) -->
+                            <path d="M 375 115 L 460 115 L 460 228 L 545 228" fill="none" stroke="#2563eb" stroke-width="3"/>
+
+                            <!-- Símbolo "1" en lado Clientes -->
+                            <circle cx="392" cy="115" r="13" fill="#2563eb"/>
+                            <text x="392" y="120" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">1</text>
+
+                            <!-- Símbolo "N" (Muchos) en lado Pedidos -->
+                            <circle cx="528" cy="228" r="13" fill="#059669"/>
+                            <text x="528" y="233" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">N</text>
+                        </g>
+
+                        <!-- TABLA 2: PEDIDOS (Derecha) -->
+                        <g transform="translate(545, 32)">
+                            <!-- Sombra sutil -->
+                            <rect x="4" y="4" width="310" height="225" rx="12" fill="#e2e8f0"/>
+                            <!-- Contenedor Tabla -->
+                            <rect width="310" height="225" rx="12" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                            <!-- Cabecera Tabla -->
+                            <path d="M0 12 a12 12 0 0 1 12-12 h286 a12 12 0 0 1 12 12 v32 h-310 z" fill="#1e293b"/>
+                            <text x="155" y="27" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">TABLA: Pedidos</text>
+
+                            <!-- Fila 1: id_pedido [PK] -->
+                            <line x1="0" y1="88" x2="310" y2="88" stroke="#e2e8f0" stroke-width="1"/>
+                            <rect x="14" y="55" width="36" height="22" rx="5" fill="#2563eb"/>
+                            <text x="32" y="70" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">PK</text>
+                            <text x="62" y="71" fill="#1e293b" font-size="13.5" font-weight="700" font-family="monospace">id_pedido</text>
+                            <text x="292" y="71" text-anchor="end" fill="#64748b" font-size="11.5" font-family="monospace">INT</text>
+
+                            <!-- Fila 2: fecha -->
+                            <line x1="0" y1="132" x2="310" y2="132" stroke="#e2e8f0" stroke-width="1"/>
+                            <text x="22" y="115" fill="#334155" font-size="13.5" font-weight="600" font-family="monospace">fecha</text>
+                            <text x="292" y="115" text-anchor="end" fill="#64748b" font-size="11.5" font-family="monospace">DATE</text>
+
+                            <!-- Fila 3: total -->
+                            <line x1="0" y1="176" x2="310" y2="176" stroke="#cbd5e1" stroke-width="1"/>
+                            <text x="22" y="159" fill="#334155" font-size="13.5" font-weight="600" font-family="monospace">total</text>
+                            <text x="292" y="159" text-anchor="end" fill="#64748b" font-size="11.5" font-family="monospace">DECIMAL</text>
+
+                            <!-- Fila 4: id_cliente [FK] -->
+                            <path d="M2 176 h306 v36 a10 10 0 0 1 -10 10 h-286 a10 10 0 0 1 -10 -10 z" fill="#ecfdf5"/>
+                            <rect x="14" y="188" width="36" height="22" rx="5" fill="#059669"/>
+                            <text x="32" y="203" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">FK</text>
+                            <text x="62" y="204" fill="#065f46" font-size="13.5" font-weight="700" font-family="monospace">id_cliente</text>
+                            <text x="292" y="204" text-anchor="end" fill="#047857" font-size="11.5" font-weight="600" font-family="monospace">Ref &rarr; Clientes</text>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Tarjetas explicativas: Conceptos y Por qué importan -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Estructura de una Tabla -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+                    <h3 class="text-xl font-bold text-slate-900">Conceptos Fundamentales</h3>
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <h4 class="font-bold text-slate-900 text-sm sm:text-base">Tablas, Filas y Columnas</h4>
+                            <p class="text-sm text-slate-600 mt-1">Cada tabla representa una entidad (ej. <em>Clientes</em>). Las <strong>columnas</strong> definen los atributos (nombre, correo) y cada <strong>fila</strong> es un registro individual.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200/80">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-xs font-bold">PK</span>
+                                <h4 class="font-bold text-blue-950 text-sm sm:text-base">Llave Primaria (Primary Key)</h4>
+                            </div>
+                            <p class="text-sm text-slate-700 mt-1">Identificador único e irrepetible de cada fila dentro de su propia tabla (como un número de cédula o ID).</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-bold">FK</span>
+                                <h4 class="font-bold text-emerald-950 text-sm sm:text-base">Llave Foránea (Foreign Key)</h4>
+                            </div>
+                            <p class="text-sm text-slate-700 mt-1">Columna que guarda el valor de la llave primaria de otra tabla para crear un vínculo oficial entre ambas.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Por qué importan las llaves foráneas -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between space-y-5">
+                    <div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-4">¿Por qué son tan importantes?</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold shrink-0 mt-0.5">1</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800">Evitan duplicar información</h4>
+                                    <p class="text-sm text-slate-600 mt-0.5">En vez de repetir el nombre, teléfono y dirección del cliente en cada pedido que hace, solo guardamos su <code class="bg-slate-100 px-1.5 py-0.5 rounded text-blue-700 font-mono text-xs">id_cliente</code>. Si el cliente cambia de correo, solo se actualiza en un lugar.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold shrink-0 mt-0.5">2</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800">Impiden registros huérfanos</h4>
+                                    <p class="text-sm text-slate-600 mt-0.5">La base de datos bloquea la creación de un pedido asignado a un cliente que no existe, y evita borrar un cliente si todavía tiene pedidos asociados.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold shrink-0 mt-0.5">3</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800">Consultas rápidas y ordenadas</h4>
+                                    <p class="text-sm text-slate-600 mt-0.5">Permiten cruzar datos de múltiples tablas mediante consultas <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800 font-mono text-xs">JOIN</code> de manera limpia y confiable.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Mini ejemplo práctico -->
+                    <div class="p-4 rounded-xl bg-slate-900 text-slate-200 text-xs sm:text-sm">
+                        <span class="text-blue-400 font-bold uppercase tracking-wider text-xs block mb-1">Ejemplo práctico:</span>
+                        Si <strong>Ana López</strong> tiene <code class="text-blue-300 font-mono">id_cliente = 104</code>, sus 5 compras en la tabla <em>Pedidos</em> llevarán simplemente el valor <code class="text-emerald-300 font-mono">104</code> en su llave foránea.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Juego interactivo: sopa de letras -->
+            <div class="bg-gradient-to-br from-emerald-50 to-white rounded-2xl p-6 sm:p-8 border border-emerald-200 shadow-sm" id="juego-sopa">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider">Juego 3</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-900 mt-3">Sopa de Letras Relacional</h3>
+                        <p class="text-sm text-slate-600 mt-1">Arrastra desde la primera letra hasta la última. Las palabras pueden estar horizontal, vertical o diagonal.</p>
+                    </div>
+                    <div class="shrink-0 rounded-xl bg-white border border-emerald-200 px-4 py-3 text-center">
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Progreso</span>
+                        <span id="sopa-puntaje" class="text-2xl font-extrabold text-emerald-700">0/8</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-5">
+                    <div class="overflow-x-auto rounded-xl bg-slate-900 p-3 sm:p-4">
+                        <div id="sopa-grid" class="grid grid-cols-12 gap-1 w-[min(100%,570px)] mx-auto select-none touch-none" role="grid" aria-label="Cuadrícula de sopa de letras"></div>
+                    </div>
+                    <div class="rounded-xl bg-white border border-slate-200 p-4">
+                        <h4 class="font-bold text-slate-900 mb-3">Palabras por encontrar</h4>
+                        <div id="sopa-lista" class="grid grid-cols-2 lg:grid-cols-1 gap-2"></div>
+                    </div>
+                </div>
+
+                <div id="sopa-resultado" class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700" aria-live="polite">
+                    Encuentra las ocho palabras del tema.
+                </div>
+                <div class="mt-4 flex flex-wrap justify-end gap-2">
+                    <button type="button" id="sopa-mezclar" class="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-semibold text-sm transition">Mezclar tablero</button>
+                    <button type="button" id="sopa-reset" class="px-4 py-2 rounded-lg border border-emerald-300 text-emerald-700 bg-white hover:bg-emerald-50 font-semibold text-sm transition">Reiniciar</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página con controles de navegación rápida entre temas -->
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs sm:text-sm text-slate-500 text-center sm:text-left">
+                Material de apoyo visual para exposición &bull; Usa los botones o las teclas <strong class="text-slate-700">1, 2, 3</strong> para navegar.
+            </p>
+            <div class="flex items-center gap-2">
+                <button id="btn-prev" onclick="navegarPaso(-1)" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    &larr; Anterior
+                </button>
+                <button id="btn-next" onclick="navegarPaso(1)" class="px-4 py-2 rounded-lg bg-slate-800 text-white hover:bg-slate-700 text-xs sm:text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    Siguiente Tema &rarr;
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lógica de Navegación Interactiva -->
+    <script>
+        let temaActual = 1;
+        const totalTemas = 3;
+
+        /**
+         * Cambia la pestaña activa y actualiza los estilos de botones y secciones.
+         * @param {number} numeroTema - Número del tema a mostrar (1, 2 o 3).
+         */
+        function cambiarTema(numeroTema) {
+            if (numeroTema < 1 || numeroTema > totalTemas) return;
+            temaActual = numeroTema;
+
+            // Actualizar visibilidad de las secciones
+            for (let i = 1; i <= totalTemas; i++) {
+                const seccion = document.getElementById(`contenido-tema-${i}`);
+                const boton = document.getElementById(`btn-tema-${i}`);
+                const insignia = boton.querySelector('span:first-child');
+
+                if (i === numeroTema) {
+                    seccion.classList.remove('hidden');
+                    // Reiniciar animación suavemente
+                    seccion.classList.remove('tab-content');
+                    void seccion.offsetWidth;
+                    seccion.classList.add('tab-content');
+
+                    // Estilos de botón activo
+                    boton.setAttribute('aria-selected', 'true');
+                    boton.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 px-3 py-3 sm:px-5 sm:py-3.5 rounded-xl font-semibold text-xs sm:text-sm md:text-base transition-all duration-200 bg-blue-600 text-white shadow-md shadow-blue-600/20 ring-2 ring-blue-600';
+                    insignia.className = 'flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white/20 text-white text-xs sm:text-sm font-bold';
+                } else {
+                    seccion.classList.add('hidden');
+
+                    // Estilos de botón inactivo
+                    boton.setAttribute('aria-selected', 'false');
+                    boton.className = 'tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-3 px-3 py-3 sm:px-5 sm:py-3.5 rounded-xl font-semibold text-xs sm:text-sm md:text-base transition-all duration-200 bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900';
+                    insignia.className = 'flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold';
+                }
+            }
+
+            // Actualizar estado de botones Anterior / Siguiente del pie de página
+            document.getElementById('btn-prev').disabled = (temaActual === 1);
+            document.getElementById('btn-next').disabled = (temaActual === totalTemas);
+
+            // Desplazar suavemente hacia arriba si el usuario estaba muy abajo
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Permite avanzar o retroceder secuencialmente entre temas.
+         * @param {number} direccion - -1 para anterior, +1 para siguiente.
+         */
+        function navegarPaso(direccion) {
+            cambiarTema(temaActual + direccion);
+        }
+
+        // Atajos de teclado (1, 2, 3 y flechas) útiles durante la presentación
+        document.addEventListener('keydown', (e) => {
+            const objetivo = e.target;
+            const estaEscribiendo = objetivo instanceof HTMLElement &&
+                (objetivo.matches('input, textarea, select') || objetivo.isContentEditable);
+            if (estaEscribiendo) return;
+
+            if (e.key === '1') cambiarTema(1);
+            if (e.key === '2') cambiarTema(2);
+            if (e.key === '3') cambiarTema(3);
+            if (e.key === 'ArrowRight') navegarPaso(1);
+            if (e.key === 'ArrowLeft') navegarPaso(-1);
+        });
+
+        // Juego 1: completar palabras
+        const palabrasEsperadas = {
+            backup: 'backup',
+            restauracion: 'restauracion',
+            completo: 'completo',
+            incremental: 'incremental',
+            recuperacion: 'recuperacion'
+        };
+
+        function actualizarPuntajePalabras() {
+            const aciertos = [...document.querySelectorAll('.palabra-input')]
+                .filter(input => input.dataset.correcto === 'true').length;
+            document.getElementById('palabras-puntaje').textContent = `${aciertos}/5`;
+        }
+
+        function comprobarPalabras() {
+            let aciertos = 0;
+            document.querySelectorAll('.palabra-input').forEach(input => {
+                const correcto = input.value.trim().toLowerCase() === palabrasEsperadas[input.dataset.palabra];
+                input.dataset.correcto = String(correcto);
+                input.className = correcto
+                    ? 'palabra-input mx-1 w-32 rounded-md border-2 border-emerald-500 bg-emerald-50 px-2 py-1 font-semibold lowercase text-emerald-800'
+                    : 'palabra-input mx-1 w-32 rounded-md border-2 border-rose-400 bg-rose-50 px-2 py-1 font-semibold lowercase text-rose-800';
+                if (correcto) aciertos++;
+            });
+            document.getElementById('palabras-puntaje').textContent = `${aciertos}/5`;
+            const resultado = document.getElementById('palabras-resultado');
+            resultado.className = aciertos === 5
+                ? 'mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800'
+                : 'mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-800';
+            resultado.textContent = aciertos === 5
+                ? '¡Excelente! Completaste el plan de recuperación con los cinco conceptos clave.'
+                : `Tienes ${aciertos} aciertos. Revisa los campos en rojo y usa una pista si lo necesitas.`;
+        }
+
+        document.getElementById('palabras-comprobar').addEventListener('click', comprobarPalabras);
+        document.querySelectorAll('.palabra-input').forEach(input => {
+            input.addEventListener('input', () => {
+                input.dataset.correcto = 'false';
+                input.className = 'palabra-input mx-1 w-32 rounded-md border border-slate-300 px-2 py-1 font-semibold lowercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500';
+                actualizarPuntajePalabras();
+            });
+        });
+        document.querySelectorAll('.pista-palabra').forEach(boton => {
+            boton.addEventListener('click', () => {
+                const input = document.querySelector(`[data-palabra="${boton.dataset.pista}"]`);
+                input.value = palabrasEsperadas[boton.dataset.pista];
+                input.dataset.correcto = 'true';
+                input.className = 'palabra-input mx-1 w-32 rounded-md border-2 border-emerald-500 bg-emerald-50 px-2 py-1 font-semibold lowercase text-emerald-800';
+                boton.textContent = 'Respuesta revelada';
+                boton.disabled = true;
+                actualizarPuntajePalabras();
+            });
+        });
+        document.getElementById('palabras-reset').addEventListener('click', () => {
+            document.querySelectorAll('.palabra-input').forEach(input => {
+                input.value = '';
+                input.dataset.correcto = 'false';
+                input.className = 'palabra-input mx-1 w-32 rounded-md border border-slate-300 px-2 py-1 font-semibold lowercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500';
+            });
+            document.querySelectorAll('.pista-palabra').forEach((boton, indice) => {
+                const pistas = ['B____P', 'R__________N', 'C_______O', 'I_________L', 'R__________N'];
+                boton.textContent = `Pista: ${pistas[indice]}`;
+                boton.disabled = false;
+            });
+            document.getElementById('palabras-puntaje').textContent = '0/5';
+            const resultado = document.getElementById('palabras-resultado');
+            resultado.className = 'mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700';
+            resultado.textContent = 'Completa las cinco respuestas y comprueba tu plan.';
+        });
+
+        // Juego 2: unir amenazas con protecciones
+        const uniones = new Map();
+        let unionSeleccionada = null;
+
+        function dibujarUniones() {
+            const area = document.getElementById('uniones-area');
+            const svg = document.getElementById('uniones-svg');
+            const rectArea = area.getBoundingClientRect();
+            svg.setAttribute('viewBox', `0 0 ${rectArea.width} ${rectArea.height}`);
+            svg.innerHTML = '';
+            uniones.forEach((derecha, izquierda) => {
+                const origen = document.querySelector(`[data-union-left="${izquierda}"]`).getBoundingClientRect();
+                const destino = document.querySelector(`[data-union-right="${derecha}"]`).getBoundingClientRect();
+                const x1 = origen.right - rectArea.left;
+                const y1 = origen.top + origen.height / 2 - rectArea.top;
+                const x2 = destino.left - rectArea.left;
+                const y2 = destino.top + destino.height / 2 - rectArea.top;
+                const curva = Math.max(30, Math.abs(x2 - x1) * 0.45);
+                const linea = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                linea.setAttribute('d', `M ${x1} ${y1} C ${x1 + curva} ${y1}, ${x2 - curva} ${y2}, ${x2} ${y2}`);
+                linea.setAttribute('fill', 'none');
+                linea.setAttribute('stroke', izquierda === derecha ? '#4f46e5' : '#ef4444');
+                linea.setAttribute('stroke-width', '4');
+                linea.setAttribute('stroke-linecap', 'round');
+                svg.appendChild(linea);
+            });
+        }
+
+        function limpiarUniones() {
+            uniones.clear();
+            unionSeleccionada = null;
+            document.querySelectorAll('.union-left, .union-right').forEach(boton => {
+                boton.className = boton.classList.contains('union-left')
+                    ? 'union-left w-full rounded-xl border-2 border-slate-200 bg-rose-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-rose-400 transition'
+                    : 'union-right w-full rounded-xl border-2 border-slate-200 bg-emerald-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-emerald-400 transition';
+            });
+            document.getElementById('uniones-svg').innerHTML = '';
+            document.getElementById('uniones-puntaje').textContent = '0/4';
+            const resultado = document.getElementById('uniones-resultado');
+            resultado.className = 'mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700';
+            resultado.textContent = 'Selecciona una amenaza y conecta su protección.';
+        }
+
+        document.querySelectorAll('.union-left').forEach(boton => {
+            boton.addEventListener('click', () => {
+                unionSeleccionada = boton.dataset.unionLeft;
+                document.querySelectorAll('.union-left').forEach(opcion => {
+                    opcion.className = opcion === boton
+                        ? 'union-left w-full rounded-xl border-2 border-indigo-600 bg-indigo-100 p-3 text-left text-sm font-semibold text-indigo-900'
+                        : 'union-left w-full rounded-xl border-2 border-slate-200 bg-rose-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-rose-400 transition';
+                });
+            });
+        });
+
+        document.querySelectorAll('.union-right').forEach(boton => {
+            boton.addEventListener('click', () => {
+                if (!unionSeleccionada) {
+                    document.getElementById('uniones-resultado').textContent = 'Primero selecciona una amenaza de la columna izquierda.';
+                    return;
+                }
+                const derecha = boton.dataset.unionRight;
+                for (const [izquierda, destino] of uniones) {
+                    if (destino === derecha) uniones.delete(izquierda);
+                }
+                uniones.set(unionSeleccionada, derecha);
+                unionSeleccionada = null;
+                document.querySelectorAll('.union-left').forEach(opcion => {
+                    opcion.className = 'union-left w-full rounded-xl border-2 border-slate-200 bg-rose-50 p-3 text-left text-sm font-semibold text-slate-800 hover:border-rose-400 transition';
+                });
+                dibujarUniones();
+            });
+        });
+
+        document.getElementById('uniones-comprobar').addEventListener('click', () => {
+            const aciertos = [...uniones].filter(([izquierda, derecha]) => izquierda === derecha).length;
+            document.getElementById('uniones-puntaje').textContent = `${aciertos}/4`;
+            const resultado = document.getElementById('uniones-resultado');
+            resultado.className = aciertos === 4
+                ? 'mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800'
+                : 'mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-800';
+            resultado.textContent = aciertos === 4
+                ? '¡Conexiones perfectas! Cada protección corresponde a su amenaza.'
+                : `Conectaste ${aciertos} pares correctos. Las líneas rojas representan asociaciones incorrectas.`;
+        });
+        document.getElementById('uniones-limpiar').addEventListener('click', limpiarUniones);
+        window.addEventListener('resize', dibujarUniones);
+
+        // Juego 3: sopa de letras
+        const palabrasSopa = ['TABLA', 'FILA', 'COLUMNA', 'FORANEA', 'PRIMARIA', 'CLAVE', 'RELACION', 'DATOS'];
+        const tamanioSopa = 12;
+        const coloresSopa = ['#2563eb', '#7c3aed', '#0891b2', '#db2777', '#ea580c', '#16a34a', '#4f46e5', '#ca8a04'];
+        let tableroSopa = [];
+        let palabrasEncontradas = new Set();
+        let seleccionSopa = [];
+        let arrastrandoSopa = false;
+
+        function crearTableroSopa() {
+            tableroSopa = Array.from({ length: tamanioSopa }, () => Array(tamanioSopa).fill(''));
+            const direcciones = [[1,0], [0,1], [1,1], [1,-1], [-1,0], [0,-1], [-1,-1], [-1,1]];
+            palabrasSopa.forEach(palabra => {
+                let colocado = false;
+                for (let intento = 0; intento < 250 && !colocado; intento++) {
+                    const [dx, dy] = direcciones[Math.floor(Math.random() * direcciones.length)];
+                    const fila = Math.floor(Math.random() * tamanioSopa);
+                    const columna = Math.floor(Math.random() * tamanioSopa);
+                    const finFila = fila + dy * (palabra.length - 1);
+                    const finColumna = columna + dx * (palabra.length - 1);
+                    if (finFila < 0 || finFila >= tamanioSopa || finColumna < 0 || finColumna >= tamanioSopa) continue;
+                    const compatible = [...palabra].every((letra, indice) => {
+                        const valor = tableroSopa[fila + dy * indice][columna + dx * indice];
+                        return !valor || valor === letra;
+                    });
+                    if (!compatible) continue;
+                    [...palabra].forEach((letra, indice) => {
+                        tableroSopa[fila + dy * indice][columna + dx * indice] = letra;
+                    });
+                    colocado = true;
+                }
+            });
+            const letras = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            tableroSopa = tableroSopa.map(fila => fila.map(letra => letra || letras[Math.floor(Math.random() * letras.length)]));
+        }
+
+        function celdaSopa(fila, columna) {
+            return document.querySelector(`[data-sopa-fila="${fila}"][data-sopa-columna="${columna}"]`);
+        }
+
+        function obtenerRutaSopa(inicio, fin) {
+            const df = fin.fila - inicio.fila;
+            const dc = fin.columna - inicio.columna;
+            if (df !== 0 && dc !== 0 && Math.abs(df) !== Math.abs(dc)) return [];
+            const pasos = Math.max(Math.abs(df), Math.abs(dc));
+            const pasoFila = pasos ? df / pasos : 0;
+            const pasoColumna = pasos ? dc / pasos : 0;
+            return Array.from({ length: pasos + 1 }, (_, indice) => ({
+                fila: inicio.fila + pasoFila * indice,
+                columna: inicio.columna + pasoColumna * indice
+            }));
+        }
+
+        function pintarSeleccionSopa() {
+            document.querySelectorAll('.celda-sopa').forEach(celda => {
+                celda.classList.remove('bg-yellow-300', 'text-slate-900');
+            });
+            seleccionSopa.forEach(posicion => {
+                const celda = celdaSopa(posicion.fila, posicion.columna);
+                if (celda) celda.classList.add('bg-yellow-300', 'text-slate-900');
+            });
+        }
+
+        function marcarPalabraSopa(palabra) {
+            const indice = palabrasSopa.indexOf(palabra);
+            palabrasEncontradas.add(palabra);
+            seleccionSopa.forEach(posicion => {
+                const celda = celdaSopa(posicion.fila, posicion.columna);
+                celda.dataset.encontrada = palabra;
+                celda.style.backgroundColor = coloresSopa[indice];
+                celda.classList.add('text-white');
+            });
+            const item = document.querySelector(`[data-palabra-sopa="${palabra}"]`);
+            item.className = 'rounded-lg bg-emerald-100 px-3 py-2 text-sm font-bold text-emerald-800 line-through';
+            document.getElementById('sopa-puntaje').textContent = `${palabrasEncontradas.size}/8`;
+            const resultado = document.getElementById('sopa-resultado');
+            resultado.className = palabrasEncontradas.size === palabrasSopa.length
+                ? 'mt-5 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800'
+                : 'mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800';
+            resultado.textContent = palabrasEncontradas.size === palabrasSopa.length
+                ? '¡Sopa completada! Encontraste todos los conceptos relacionales.'
+                : `Encontraste ${palabra}. Continúa con las palabras restantes.`;
+        }
+
+        function validarSeleccionSopa() {
+            const texto = seleccionSopa.map(posicion => tableroSopa[posicion.fila][posicion.columna]).join('');
+            const inverso = [...texto].reverse().join('');
+            const palabra = palabrasSopa.find(item => item === texto || item === inverso);
+            if (palabra && !palabrasEncontradas.has(palabra)) marcarPalabraSopa(palabra);
+            seleccionSopa = [];
+            pintarSeleccionSopa();
+        }
+
+        function renderizarSopa() {
+            const grid = document.getElementById('sopa-grid');
+            grid.innerHTML = '';
+            tableroSopa.forEach((fila, filaIndice) => {
+                fila.forEach((letra, columnaIndice) => {
+                    const celda = document.createElement('button');
+                    celda.type = 'button';
+                    celda.dataset.sopaFila = filaIndice;
+                    celda.dataset.sopaColumna = columnaIndice;
+                    celda.className = 'celda-sopa aspect-square rounded-md bg-slate-800 text-xs sm:text-sm font-bold text-slate-100 hover:bg-slate-700 transition';
+                    celda.textContent = letra;
+                    celda.setAttribute('role', 'gridcell');
+                    grid.appendChild(celda);
+                });
+            });
+            const lista = document.getElementById('sopa-lista');
+            lista.innerHTML = palabrasSopa.map(palabra =>
+                `<span data-palabra-sopa="${palabra}" class="rounded-lg bg-slate-100 px-3 py-2 text-sm font-bold text-slate-700">${palabra}</span>`
+            ).join('');
+        }
+
+        function iniciarSopa(mezclar = false) {
+            palabrasEncontradas.clear();
+            seleccionSopa = [];
+            arrastrandoSopa = false;
+            crearTableroSopa();
+            renderizarSopa();
+            document.getElementById('sopa-puntaje').textContent = '0/8';
+            const resultado = document.getElementById('sopa-resultado');
+            resultado.className = 'mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700';
+            resultado.textContent = mezclar ? 'Tablero mezclado. Encuentra las ocho palabras.' : 'Encuentra las ocho palabras del tema.';
+        }
+
+        document.getElementById('sopa-grid').addEventListener('pointerdown', evento => {
+            const celda = evento.target.closest('.celda-sopa');
+            if (!celda) return;
+            evento.preventDefault();
+            arrastrandoSopa = true;
+            seleccionSopa = [{ fila: Number(celda.dataset.sopaFila), columna: Number(celda.dataset.sopaColumna) }];
+            pintarSeleccionSopa();
+        });
+
+        document.getElementById('sopa-grid').addEventListener('pointermove', evento => {
+            if (!arrastrandoSopa) return;
+            const objetivo = document.elementFromPoint(evento.clientX, evento.clientY);
+            const celda = objetivo && objetivo.closest('.celda-sopa');
+            if (!celda) return;
+            const inicio = seleccionSopa[0];
+            const fin = { fila: Number(celda.dataset.sopaFila), columna: Number(celda.dataset.sopaColumna) };
+            seleccionSopa = obtenerRutaSopa(inicio, fin);
+            pintarSeleccionSopa();
+        });
+
+        document.addEventListener('pointerup', () => {
+            if (!arrastrandoSopa) return;
+            arrastrandoSopa = false;
+            validarSeleccionSopa();
+        });
+        document.getElementById('sopa-mezclar').addEventListener('click', () => iniciarSopa(true));
+        document.getElementById('sopa-reset').addEventListener('click', () => iniciarSopa(false));
+
+        // Inicializar estado de botones al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            cambiarTema(1);
+            iniciarSopa();
+        });
+    </script>
+</body>
+</html>
